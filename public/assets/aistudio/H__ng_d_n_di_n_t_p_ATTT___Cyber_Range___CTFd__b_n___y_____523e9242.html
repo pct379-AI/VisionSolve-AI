@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hướng dẫn diễn tập ATTT — Cyber Range &amp; CTFd (bản đầy đủ)</title>
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1a1c20; --muted:#5a616b; --line:#e3e6ea;
+  --accent:#2f6fed; --accent-soft:#eaf1fe; --red:#d64545; --red-soft:#fbeaea;
+  --green:#2e9e5b; --green-soft:#e7f6ec; --amber:#c98a1a; --amber-soft:#fdf3e3;
+  --code-bg:#f2f4f7; --sidebar:#0f1830; --sidebar-ink:#c7d0e0;
+  --win:#e9edf2; --winbar:#dfe4ea;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0e1117;--panel:#161a22;--ink:#e6e9ef;--muted:#9aa4b2;--line:#262b35;
+  --accent:#5b8cff;--accent-soft:#182238;--red:#f06a6a;--red-soft:#2a1719;--green:#59c07f;--green-soft:#15241b;
+  --amber:#e0a93f;--amber-soft:#2a2113;--code-bg:#1c212b;--sidebar:#0a0f1c;--sidebar-ink:#aab4c6;
+  --win:#1b2029;--winbar:#222834;}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.62;font-size:15px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.layout{display:flex;min-height:100vh}
+nav.side{width:286px;flex-shrink:0;background:var(--sidebar);color:var(--sidebar-ink);
+  position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 0}
+nav.side .brand{padding:0 22px 16px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+nav.side .brand b{color:#fff;font-size:15px;display:block;letter-spacing:.2px}
+nav.side .brand span{font-size:12px;color:#8a94a8}
+nav.side .grp{padding:14px 22px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#6b7589;font-weight:700}
+nav.side a{display:block;color:var(--sidebar-ink);padding:7px 22px;font-size:13.5px;border-left:3px solid transparent}
+nav.side a:hover{background:rgba(255,255,255,.05);text-decoration:none;color:#fff}
+nav.side a.active{border-left-color:var(--accent);color:#fff;background:rgba(91,140,255,.12)}
+main{flex:1;max-width:920px;margin:0 auto;padding:40px 48px 120px}
+header.cover{background:linear-gradient(135deg,var(--accent) 0%,#1b4bbd 100%);color:#fff;
+  border-radius:16px;padding:40px 36px;margin-bottom:32px}
+header.cover h1{margin:0 0 8px;font-size:28px;line-height:1.25}
+header.cover p{margin:0;opacity:.92;font-size:15px;max-width:640px}
+header.cover .tag{display:inline-block;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:20px;font-size:12px;margin-top:16px;margin-right:8px}
+section{scroll-margin-top:20px;margin-bottom:14px}
+h2{font-size:22px;margin:44px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+h3{font-size:17px;margin:26px 0 10px}
+h4{font-size:13.5px;margin:18px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+p{margin:10px 0}ul,ol{margin:10px 0;padding-left:22px}li{margin:5px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--code-bg);font-weight:600;font-size:12.5px}
+tr:last-child td{border-bottom:none}
+code{background:var(--code-bg);padding:1px 6px;border-radius:5px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:12.5px;line-height:1.55}
+pre code{background:none;padding:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px;margin:16px 0;font-size:14px}
+.warn{background:var(--red-soft);border-left:3px solid var(--red);border-radius:8px;padding:12px 16px;margin:16px 0;font-size:14px}
+.ok{background:var(--green-soft);border-left:3px solid var(--green);border-radius:8px;padding:12px 16px;margin:16px 0;font-size:14px}
+.amber{background:var(--amber-soft);border-left:3px solid var(--amber);border-radius:8px;padding:12px 16px;margin:16px 0;font-size:14px}
+.fig{margin:22px 0}
+.fig svg{max-width:100%;height:auto;display:block;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.fig .cap{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center}
+.pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:12px;font-weight:600}
+.pill.red{background:var(--red-soft);color:var(--red)}.pill.blue{background:var(--accent-soft);color:var(--accent)}.pill.green{background:var(--green-soft);color:var(--green)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.topbar{display:none}
+.foot{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.mono-flag{color:var(--green);font-weight:600}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:50;transition:width .1s}
+.toptools{padding:12px 22px 2px}
+#q{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:13px}
+#q::placeholder{color:#8a94a8}
+.btn{display:block;margin:8px 22px 0;padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#c7d0e0;font-size:12.5px;cursor:pointer;text-align:left}
+.btn:hover{background:rgba(255,255,255,.12);color:#fff}
+pre{position:relative}
+.copybtn{position:absolute;top:8px;right:8px;font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;opacity:.75}
+.copybtn:hover{opacity:1;color:var(--accent)}
+#toTop{position:fixed;right:20px;bottom:20px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:18px;cursor:pointer;display:none;z-index:40;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+mark{background:#ffe58a;color:#1a1c20;border-radius:3px;padding:0 2px}
+@media print{nav.side,.topbar,#toTop,#progress,.copybtn,.btn,.toptools{display:none!important}main{max-width:100%;padding:0}header.cover{background:#1b4bbd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}pre,table,.fig{page-break-inside:avoid}}
+@media(max-width:880px){
+  nav.side{display:none}main{padding:20px 18px 80px}
+  .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;background:var(--sidebar);color:#fff;padding:12px 16px}
+  .topbar b{font-size:14px}.grid2{grid-template-columns:1fr}
+  header.cover{padding:28px 22px}header.cover h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<button id="toTop" title="Lên đầu trang">↑</button>
+<div class="topbar"><b>🛡️ Diễn tập ATTT</b><span style="font-size:12px;opacity:.8">Cyber Range &amp; CTFd</span></div>
+<div class="layout">
+<nav class="side" id="nav">
+  <div class="brand"><b>🛡️ Diễn tập ATTT</b><span>Cyber Range &amp; CTFd · bản đầy đủ</span></div>
+  <div class="toptools"><input id="q" type="search" placeholder="🔎 Tìm trong mục lục..." autocomplete="off"></div>
+  <button class="btn" onclick="window.print()">🖨️ In / Lưu PDF</button>
+  <div class="grp">Tổng quan &amp; chuẩn bị</div>
+  <a href="#tongquan">Tổng quan phương án</a>
+  <a href="#caidat">Tải &amp; cài đặt công cụ</a>
+  <a href="#congcu">Công cụ theo vai trò</a>
+  <div class="grp">Thi &amp; thực hành</div>
+  <a href="#quytrinh">Quy trình giải đề</a>
+  <a href="#baimau">Bài diễn tập mẫu</a>
+  <div class="grp">Cẩm nang công cụ</div>
+  <a href="#ctfd">1. CTFd</a>
+  <a href="#wazuh">2. Wazuh &amp; Kibana</a>
+  <a href="#wireshark">3. Wireshark</a>
+  <a href="#windows">4. Công cụ Windows</a>
+  <a href="#linux">5. Lệnh Linux</a>
+  <a href="#volatility">6. Volatility &amp; Autopsy</a>
+  <a href="#kiemthu">7. Kiểm thử web</a>
+  <a href="#cyberchef">8. CyberChef</a>
+  <a href="#chan">9. Chặn, cô lập, khóa</a>
+  <a href="#thehive">10. TheHive &amp; báo cáo</a>
+  <a href="#webshell">Phát hiện webshell</a>
+  <div class="grp">Tấn công &amp; phòng thủ</div>
+  <a href="#redblue">Red Team &amp; Blue Team</a>
+  <a href="#ctred">Công cụ Red Team</a>
+</nav>
+<main>
+<header class="cover">
+  <h1>Hướng dẫn tổ chức diễn tập An toàn thông tin</h1>
+  <p>Bộ tài liệu đầy đủ về tổ chức diễn tập ATTT trên hai nền tảng Cyber Range và CTFd: tổ chức, cài đặt, công cụ, quy trình, bài mẫu có lời giải, cẩm nang 10 công cụ và phân tích tấn công — phòng thủ.</p>
+  <div><span class="tag">Cyber Range</span><span class="tag">CTFd</span><span class="tag">Blue Team</span><span class="tag">Bản web HTML đầy đủ</span></div>
+</header>
+
+<section id="tongquan">
+<h2>1. Tổng quan phương án</h2>
+<p>Diễn tập chia thành hai giai đoạn trên hai nền tảng nhưng dùng chung <b>một bảng điểm trên CTFd</b>. CTFd đánh giá kỹ năng chuyên môn của từng cá nhân/đội; Cyber Range đánh giá năng lực ứng cứu sự cố theo đội trong môi trường mô phỏng gần thực tế.</p>
+<h3>1.1. Mục tiêu</h3>
+<ul>
+<li>Đánh giá trình độ đầu vào của cán bộ kỹ thuật để chia đội cân bằng và lập kế hoạch đào tạo.</li>
+<li>Rèn quy trình chuẩn: phát hiện → phân tích → ngăn chặn → khắc phục → báo cáo.</li>
+<li>Kiểm tra khả năng phối hợp đội và phản ứng dưới áp lực thời gian.</li>
+<li>Thu số liệu định lượng (điểm, thời gian phản ứng, tỉ lệ nhiệm vụ hoàn thành) để rút kinh nghiệm.</li>
+</ul>
+<h3>1.2. So sánh hai nền tảng</h3>
+<table><thead><tr><th>Tiêu chí</th><th>Cyber Range</th><th>CTFd</th></tr></thead><tbody>
+<tr><td>Bản chất</td><td>Hạ tầng mô phỏng: máy chủ, mạng, ứng dụng, SIEM</td><td>Nền tảng mã nguồn mở ra đề, nộp flag, chấm điểm</td></tr>
+<tr><td>Hình thức</td><td>Red Team tấn công – Blue Team phòng thủ theo kịch bản</td><td>Thi giải đề dạng Jeopardy theo chủ đề</td></tr>
+<tr><td>Đánh giá</td><td>Phối hợp đội, quy trình, thời gian phản ứng</td><td>Kỹ năng chuyên môn cá nhân/đội</td></tr>
+<tr><td>Chi phí &amp; triển khai</td><td>Nặng: cần ảo hóa, nhiều máy ảo, giám sát</td><td>Nhẹ: một máy chủ Docker là chạy được</td></tr>
+<tr><td>Vai trò</td><td>Giai đoạn 2 – diễn tập thực chiến</td><td>Giai đoạn 1 – khởi động + bảng điểm chung</td></tr>
+</tbody></table>
+<h3>1.3. Các vai trò (team màu)</h3>
+<table><thead><tr><th>Đội</th><th>Màu</th><th>Vai trò</th></tr></thead><tbody>
+<tr><td>Red Team</td><td><span class="pill red">Đỏ</span></td><td>Tấn công theo kịch bản — do đội chuyên trách ban tổ chức đảm nhận</td></tr>
+<tr><td>Blue Team</td><td><span class="pill blue">Xanh</span></td><td>Phòng thủ, phát hiện, ứng cứu — các đội thi</td></tr>
+<tr><td>White Team</td><td>Trắng</td><td>Điều hành, ra đề, chấm điểm, trọng tài</td></tr>
+<tr><td>Green Team</td><td><span class="pill green">Lục</span></td><td>Dựng và vận hành hạ tầng kỹ thuật</td></tr>
+</tbody></table>
+<div class="fig">
+<svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12.5">
+<text x="20" y="26" font-size="15" font-weight="600" fill="currentColor">Kiến trúc Cyber Range — tách biệt với hệ thống thật</text>
+<rect x="20" y="150" width="660" height="110" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="668" y="170" text-anchor="end" font-size="11" fill="#5a616b">Mạng mô phỏng — cô lập với hệ thống thật &amp; Internet</text>
+<rect x="20" y="52" width="200" height="64" rx="8" fill="#fbeaea" stroke="#d64545" stroke-width="2"/>
+<text x="120" y="78" text-anchor="middle" font-weight="600" fill="currentColor">Red Team — tấn công</text>
+<text x="120" y="98" text-anchor="middle" font-size="11" fill="#5a616b">Kali, công cụ quét</text>
+<rect x="480" y="52" width="200" height="64" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<text x="580" y="78" text-anchor="middle" font-weight="600" fill="currentColor">White Team — điều hành</text>
+<text x="580" y="98" text-anchor="middle" font-size="11" fill="#5a616b">Quản trị, ghi hình, trọng tài</text>
+<rect x="36" y="176" width="300" height="64" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<text x="186" y="202" text-anchor="middle" font-weight="600" fill="currentColor">Vùng DMZ mô phỏng</text>
+<text x="186" y="222" text-anchor="middle" font-size="11" fill="#5a616b">Website cổng thông tin, mail, DNS</text>
+<rect x="364" y="176" width="300" height="64" rx="8" fill="none" stroke="#9aa4b2" stroke-width="1.2"/>
+<text x="514" y="202" text-anchor="middle" font-weight="600" fill="currentColor">Vùng nội bộ mô phỏng</text>
+<text x="514" y="222" text-anchor="middle" font-size="11" fill="#5a616b">Domain Controller, máy chủ file, CSDL</text>
+<g stroke="#9aa4b2" stroke-width="1.2" fill="none"><path d="M120 116 V150" marker-end="url(#a)"/><path d="M580 116 V150" marker-end="url(#a)"/></g>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa4b2"/></marker></defs>
+</svg>
+<div class="cap">Kiến trúc Cyber Range · 5 vùng</div>
+</div>
+<h3>1.4. Luồng chấm điểm chung</h3>
+<p>Dù thi ở CTFd hay Cyber Range, mọi kết quả cuối cùng đều nộp về CTFd dưới dạng flag <code>SNV{...}</code>. Điều này cho phép một bảng xếp hạng thống nhất cho cả hai giai đoạn.</p>
+<div class="fig">
+<svg viewBox="0 0 700 120" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f6fed"/></marker></defs>
+<rect x="20" y="40" width="150" height="44" rx="7" fill="#eaf1fe" stroke="#2f6fed"/><text x="95" y="66" text-anchor="middle" fill="currentColor">Giải đề / xử lý sự cố</text>
+<rect x="275" y="40" width="150" height="44" rx="7" fill="#eaf1fe" stroke="#2f6fed"/><text x="350" y="60" text-anchor="middle" fill="currentColor">Tìm được flag</text><text x="350" y="76" text-anchor="middle" font-size="10" fill="#2e9e5b">SNV{...}</text>
+<rect x="530" y="40" width="150" height="44" rx="7" fill="#eaf1fe" stroke="#2f6fed"/><text x="605" y="60" text-anchor="middle" fill="currentColor">Nộp lên CTFd</text><text x="605" y="76" text-anchor="middle" font-size="10" fill="#5a616b">bảng điểm chung</text>
+<g stroke="#2f6fed" fill="none"><path d="M170 62H275" marker-end="url(#f)"/><path d="M425 62H530" marker-end="url(#f)"/></g>
+</svg>
+<div class="cap">Luồng flag về bảng điểm chung CTFd</div>
+</div>
+</section>
+
+<section id="caidat">
+<h2>2. Tải &amp; cài đặt công cụ</h2>
+<div class="warn">Mạng diễn tập cô lập, không có Internet → tải và cài sẵn mọi thứ <b>trước ngày diễn tập</b>, khi máy còn Internet. Luôn tải từ nguồn chính thức và đối chiếu hash (checksum) để tránh bản cài bị chèn mã độc.</div>
+<h3>2.1. Nền tảng diễn tập</h3>
+<pre><code># CTFd — máy chủ ra đề &amp; chấm điểm
+git clone https://github.com/CTFd/CTFd.git &amp;&amp; cd CTFd
+head -c 64 /dev/urandom &gt; .ctfd_secret_key
+docker compose up -d                 # truy cập http://&lt;IP&gt;:8000
+
+# Wazuh (bản all-in-one: manager + indexer + dashboard)
+curl -sO https://packages.wazuh.com/4.x/wazuh-install.sh
+sudo bash wazuh-install.sh -a        # in ra user/mật khẩu admin ở cuối
+
+# Cài agent Wazuh lên máy cần giám sát (ví dụ Ubuntu)
+WAZUH_MANAGER="&lt;IP-manager&gt;" apt install ./wazuh-agent.deb
+sudo systemctl enable --now wazuh-agent</code></pre>
+<h3>2.2. Bảng nguồn tải chính thức</h3>
+<table><thead><tr><th>Nhóm</th><th>Công cụ → nguồn chính thức</th></tr></thead><tbody>
+<tr><td>Hạ tầng</td><td>Proxmox (proxmox.com), VMware ESXi, pfSense (pfsense.org), Apache Guacamole (guacamole.apache.org), Kali Linux (kali.org)</td></tr>
+<tr><td>Diễn tập</td><td>CTFd (github.com/CTFd/CTFd), Wazuh (wazuh.com), Suricata (suricata.io), Security Onion (securityonionsolutions.com)</td></tr>
+<tr><td>Blue Team</td><td>Wireshark (wireshark.org), Sysinternals + Sysmon (learn.microsoft.com/sysinternals), Volatility 3 (<code>pip install volatility3</code>), Autopsy (autopsy.com), CyberChef (github.com/gchq/CyberChef), TheHive (strangebee.com)</td></tr>
+<tr><td>Kiểm thử web</td><td>Nmap (nmap.org), Burp Suite (portswigger.net), OWASP ZAP (zaproxy.org), sqlmap (github.com/sqlmapproject/sqlmap)</td></tr>
+<tr><td>Máy phân tích mã độc</td><td>REMnux (remnux.org), FLARE-VM (github.com/mandiant/flare-vm)</td></tr>
+</tbody></table>
+<h3>2.3. Cài nhanh bộ công cụ điều tra</h3>
+<pre><code># Volatility 3 (phân tích RAM)
+python3 -m pip install volatility3
+# CyberChef bản offline: tải file release .zip, giải nén, mở CyberChef_vX.html bằng trình duyệt
+# Sysinternals Suite: tải .zip từ Microsoft, giải nén — không cần cài đặt
+# Sysmon: cài kèm file cấu hình
+sysmon64.exe -accepteula -i sysmonconfig.xml</code></pre>
+<div class="note">Số phiên bản thay đổi theo thời gian. Khi cài, lấy bản mới nhất trên trang chính thức và đối chiếu lệnh theo tài liệu từng phần mềm. Lập một checklist "đã tải – đã cài – đã kiểm tra chạy được" cho từng máy trước ngày diễn tập.</div>
+</section>
+
+<section id="congcu">
+<h2>3. Công cụ theo vai trò</h2>
+<div class="grid2">
+<div class="card"><span class="pill red">RED</span><h3 style="margin-top:8px">Tấn công</h3><p style="font-size:13.5px;color:var(--muted)">Kali Linux, Nmap, Burp Suite, sqlmap, Hydra, Metasploit, mã độc mô phỏng. Do đội chuyên trách ban tổ chức vận hành trong mạng cô lập, theo luật tham chiến (ROE) định sẵn.</p></div>
+<div class="card"><span class="pill blue">BLUE</span><h3 style="margin-top:8px">Phòng thủ</h3><p style="font-size:13.5px;color:var(--muted)">Giám sát: Wazuh, Suricata, Zeek, Kibana. Điều tra: Wireshark, Volatility, Autopsy, Sysinternals, CyberChef. Xử lý: pfSense, ufw, iptables, TheHive.</p></div>
+</div>
+<h3>3.1. Công cụ White Team (điều hành)</h3>
+<ul>
+<li><b>CTFd Admin:</b> ra đề, mở/đóng đề theo giờ, theo dõi bảng điểm, duyệt khiếu nại flag.</li>
+<li><b>Apache Guacamole:</b> truy cập từ xa và xem lại thao tác các đội qua trình duyệt (không cần cài client).</li>
+<li><b>Uptime Kuma:</b> theo dõi dịch vụ còn sống hay đã bị đánh sập.</li>
+<li><b>OBS Studio:</b> ghi hình toàn bộ buổi diễn tập làm bằng chứng và tư liệu rút kinh nghiệm.</li>
+</ul>
+<div class="fig">
+<svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12">
+<defs><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa4b2"/></marker></defs>
+<rect x="30" y="50" width="150" height="50" rx="8" fill="#fbeaea" stroke="#d64545"/><text x="105" y="72" text-anchor="middle" font-weight="600" fill="currentColor">Red tấn công</text><text x="105" y="90" text-anchor="middle" font-size="10" fill="#5a616b">Kali, Nmap, sqlmap</text>
+<rect x="275" y="50" width="150" height="50" rx="8" fill="#e7f6ec" stroke="#2e9e5b"/><text x="350" y="72" text-anchor="middle" font-weight="600" fill="currentColor">Blue phòng thủ</text><text x="350" y="90" text-anchor="middle" font-size="10" fill="#5a616b">Wazuh, Wireshark</text>
+<rect x="520" y="50" width="150" height="50" rx="8" fill="#eaf1fe" stroke="#2f6fed"/><text x="595" y="72" text-anchor="middle" font-weight="600" fill="currentColor">White điều hành</text><text x="595" y="90" text-anchor="middle" font-size="10" fill="#5a616b">CTFd, Guacamole</text>
+<g stroke="#9aa4b2" fill="none"><path d="M180 75H275" marker-end="url(#r)"/></g>
+<path d="M350 50 V30 H595 V50" stroke="#9aa4b2" fill="none" marker-end="url(#r)"/>
+<text x="470" y="24" text-anchor="middle" font-size="10" fill="#5a616b">giám sát &amp; chấm điểm</text>
+</svg>
+<div class="cap">Quan hệ ba đội và công cụ chính</div>
+</div>
+</section>
+
+<section id="quytrinh">
+<h2>4. Quy trình giải đề</h2>
+<div class="fig">
+<svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa4b2"/></marker></defs>
+<text x="20" y="24" font-size="14" font-weight="600" fill="currentColor">6 bước — chưa ra manh mối thì quay lại đọc đề, không nộp dò</text>
+<g font-size="11.5">
+<rect x="20" y="44" width="100" height="44" rx="7" fill="none" stroke="#9aa4b2"/><text x="70" y="70" text-anchor="middle" fill="currentColor">1. Đọc kỹ đề</text>
+<rect x="140" y="44" width="100" height="44" rx="7" fill="none" stroke="#9aa4b2"/><text x="190" y="70" text-anchor="middle" fill="currentColor">2. Nhận diện</text>
+<rect x="260" y="44" width="110" height="44" rx="7" fill="none" stroke="#9aa4b2"/><text x="315" y="70" text-anchor="middle" fill="currentColor">3. Thu dữ liệu</text>
+<rect x="390" y="44" width="100" height="44" rx="7" fill="none" stroke="#9aa4b2"/><text x="440" y="70" text-anchor="middle" fill="currentColor">4. Phân tích</text>
+<rect x="510" y="44" width="100" height="44" rx="7" fill="none" stroke="#9aa4b2"/><text x="560" y="70" text-anchor="middle" fill="currentColor">5. Kiểm flag</text>
+<rect x="265" y="110" width="170" height="40" rx="7" fill="#eaf1fe" stroke="#2f6fed" stroke-width="1.5"/><text x="350" y="134" text-anchor="middle" font-weight="600" fill="currentColor">6. Nộp &amp; ghi nhật ký</text>
+</g>
+<g stroke="#9aa4b2" fill="none" stroke-width="1.1"><path d="M120 66H140" marker-end="url(#b)"/><path d="M240 66H260" marker-end="url(#b)"/><path d="M370 66H390" marker-end="url(#b)"/><path d="M490 66H510" marker-end="url(#b)"/><path d="M560 88 V110" marker-end="url(#b)"/></g>
+</svg>
+<div class="cap">Quy trình giải đề · 6 bước</div>
+</div>
+<h3>4.1. Chiến thuật theo loại đề</h3>
+<table><thead><tr><th>Loại đề</th><th>Các bước &amp; nơi flag thường nằm</th></tr></thead><tbody>
+<tr><td>Phân tích log</td><td>Lọc theo từ khóa, đếm theo IP/tài khoản → IP tấn công, thời điểm xâm nhập, tài khoản bị chiếm</td></tr>
+<tr><td>Phân tích mạng (.pcap)</td><td>Protocol Hierarchy → Conversations → Follow Stream → Export Objects → mật khẩu, file bị tải, lệnh C2</td></tr>
+<tr><td>Điều tra RAM</td><td>Volatility pslist/pstree/cmdline/netscan → tên tiến trình độc, IP C2, dòng lệnh</td></tr>
+<tr><td>Mã hóa / mã hóa nhiều lớp</td><td>CyberChef Magic / From Base64 lặp lại → chuỗi flag</td></tr>
+<tr><td>Giấu tin (steganography)</td><td>exiftool, strings, binwalk -e → phần ẩn trong ảnh/file</td></tr>
+<tr><td>Web / lỗ hổng</td><td>Xem mã nguồn, robots.txt, tham số URL, cookie → điểm yếu dẫn tới flag</td></tr>
+</tbody></table>
+<div class="note">Nguyên tắc vàng: luôn đọc lại đề khi bí. Đề CTF thường có gợi ý trong mô tả, tên file, hoặc định dạng flag.</div>
+</section>
+
+<section id="baimau">
+<h2>5. Bài diễn tập mẫu (có lời giải)</h2>
+<p>Kịch bản: <b>"Cổng thông tin bị tấn công và mã hóa dữ liệu"</b>. Toàn bộ IP, tài khoản, hash là <b>mô phỏng</b> phục vụ huấn luyện.</p>
+<h3>5.1. Dòng thời gian cuộc tấn công</h3>
+<table><thead><tr><th>Giờ</th><th>Kẻ tấn công làm</th><th>Nhiệm vụ Blue Team</th></tr></thead><tbody>
+<tr><td>08:05</td><td>Quét cổng máy chủ web WEB01</td><td>NV1 — phát hiện quét, tìm IP nguồn</td></tr>
+<tr><td>08:20</td><td>SQL Injection vào trang tin tức</td><td>NV1 — xác nhận qua access.log</td></tr>
+<tr><td>08:42</td><td>Tải webshell <code>avatar.php</code> lên</td><td>NV2 — tìm, lưu bằng chứng, xóa</td></tr>
+<tr><td>09:10</td><td>Dò mật khẩu tài khoản nv.ketoan, vào DC01</td><td>NV3 — phát hiện brute force, khóa tài khoản</td></tr>
+<tr><td>09:35</td><td>Mã độc mã hóa dữ liệu máy chủ file FS01</td><td>NV4–5 — cô lập máy, khôi phục, báo cáo</td></tr>
+</tbody></table>
+<h3>5.2. Đề CTFd 1 — Phân tích log web</h3>
+<p><b>Đề:</b> "Tìm địa chỉ IP đã thử tấn công SQL Injection vào trang tin tức. Flag: <code>SNV{IP}</code>". Người chơi được tải file <code>access.log</code>.</p>
+<p><b>Lời giải:</b> lọc các dấu hiệu SQLi và đếm theo IP:</p>
+<pre><code>$ grep -iE "union|select|%27|information_schema" access.log | awk '{print $1}' | sort | uniq -c | sort -nr
+   1402 203.0.113.45
+      3 198.51.100.10</code></pre>
+<p>Một IP gửi tới 1402 yêu cầu chứa cú pháp SQL → đó là kẻ tấn công.</p>
+<div class="ok">Flag: <span class="mono-flag">SNV{203.0.113.45}</span></div>
+<h3>5.3. Đề CTFd 2 — Phân tích gói tin</h3>
+<p><b>Đề:</b> file <code>capture.pcap</code> chứa một phiên đăng nhập FTP. Tìm mật khẩu. FTP truyền mật khẩu dạng rõ.</p>
+<p><b>Lời giải:</b> mở Wireshark → lọc <code>ftp</code> → chuột phải một gói → Follow → TCP Stream. Thấy <code>USER admin</code> và <code>PASS Bk@2026!</code>.</p>
+<div class="ok">Flag: <span class="mono-flag">SNV{Bk@2026!}</span></div>
+<h3>5.4. Đề CTFd 3 — Giải mã nhiều lớp</h3>
+<p><b>Đề:</b> chuỗi dưới đây được mã hóa Base64 hai lần. Giải ra flag.</p>
+<pre><code>U0ZaN2VXbHBlV0ZwWVdsNWVXRnBlWHBsYVdGcGZRPT0=</code></pre>
+<p><b>Lời giải:</b> dán vào CyberChef, kéo <b>From Base64</b> hai lần (hoặc dùng <b>Magic</b>). Kết quả:</p>
+<div class="ok">Flag: <span class="mono-flag">SNV{giai_ma_nhieu_lop}</span> <span style="font-size:12px;color:var(--muted)">(đã kiểm chứng giải mã)</span></div>
+<h3>5.5. Nhiệm vụ Cyber Range (tóm tắt)</h3>
+<table><thead><tr><th>NV</th><th>Yêu cầu</th><th>Công cụ</th><th>Flag mẫu</th></tr></thead><tbody>
+<tr><td>NV2</td><td>Tìm tên file webshell đã bị tải lên</td><td>Wazuh FIM, <code>find</code></td><td><span class="mono-flag">SNV{avatar.php}</span></td></tr>
+<tr><td>NV3</td><td>Tài khoản nào bị dò mật khẩu thành công</td><td>Event Viewer (4625→4624)</td><td><span class="mono-flag">SNV{nv.ketoan}</span></td></tr>
+<tr><td>NV4</td><td>IP máy chủ điều khiển (C2) của mã độc</td><td>Volatility netscan</td><td><span class="mono-flag">SNV{192.168.56.66}</span></td></tr>
+</tbody></table>
+<h3>5.6. Mẫu báo cáo rút gọn các đội nộp</h3>
+<div class="card" style="font-size:13.5px">
+<b>BÁO CÁO SỰ CỐ — Đội 3</b><br>
+<b>Phát hiện:</b> 08:07 — cảnh báo quét cổng từ 203.0.113.45 trên Wazuh.<br>
+<b>Diễn biến:</b> SQLi 08:20 → webshell avatar.php 08:42 → chiếm nv.ketoan 09:10 → mã hóa FS01 09:35.<br>
+<b>Xử lý:</b> chặn IP 08:25; xóa webshell + vá lỗ upload 08:55; khóa nv.ketoan 09:12; cô lập FS01 09:38, khôi phục từ backup.<br>
+<b>Đề xuất:</b> dùng prepared statement, cấm thực thi PHP trong thư mục upload, bật khóa tài khoản sau 5 lần sai.
+</div>
+<div class="warn">Khi dùng làm đề thật: đổi toàn bộ flag/IP/tên file/hash và <b>bỏ mục đáp án</b> khỏi bản phát cho các đội.</div>
+</section>
+
+<section id="ctfd">
+<h2>Cẩm nang 1 — CTFd cho người chơi</h2>
+<div class="fig">
+<svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="12">
+<rect x="20" y="20" width="660" height="190" rx="10" fill="var(--win)" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="30" rx="10" fill="var(--winbar)"/>
+<circle cx="40" cy="35" r="5" fill="#ff5f56"/><circle cx="58" cy="35" r="5" fill="#ffbd2e"/><circle cx="76" cy="35" r="5" fill="#27c93f"/>
+<text x="350" y="39" text-anchor="middle" font-size="11" fill="#5a616b">CTFd — Challenges (mô phỏng)</text>
+<g>
+<rect x="40" y="66" width="140" height="60" rx="6" fill="#e7f6ec" stroke="#2e9e5b"/><text x="110" y="90" text-anchor="middle" font-size="11" fill="currentColor">Web-100 ✓</text><text x="110" y="108" text-anchor="middle" font-size="10" fill="#5a616b">đã giải</text>
+<rect x="200" y="66" width="140" height="60" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="270" y="90" text-anchor="middle" font-size="11" fill="currentColor">Forensics-200</text><text x="270" y="108" text-anchor="middle" font-size="10" fill="#5a616b">12 solves</text>
+<rect x="360" y="66" width="140" height="60" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="430" y="90" text-anchor="middle" font-size="11" fill="currentColor">Crypto-300</text><text x="430" y="108" text-anchor="middle" font-size="10" fill="#5a616b">3 solves</text>
+<rect x="520" y="66" width="140" height="60" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="590" y="90" text-anchor="middle" font-size="11" fill="currentColor">Network-250</text><text x="590" y="108" text-anchor="middle" font-size="10" fill="#5a616b">7 solves</text>
+</g>
+<rect x="40" y="146" width="620" height="44" rx="6" fill="var(--code-bg)" stroke="var(--line)"/>
+<text x="56" y="172" font-size="11" fill="#5a616b">Flag:</text>
+<rect x="92" y="156" width="430" height="24" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="104" y="172" font-size="11" fill="currentColor" font-family="monospace">SNV{...}</text>
+<rect x="536" y="156" width="110" height="24" rx="4" fill="#2f6fed"/><text x="591" y="172" text-anchor="middle" font-size="11" fill="#fff">Submit</text>
+</svg>
+<div class="cap">Giao diện CTFd · dữ liệu mô phỏng</div>
+</div>
+<ol>
+<li><b>Đăng nhập &amp; vào đội:</b> Login → Team → Join Team bằng mã đội trưởng cung cấp. Chỉ đội trưởng tạo đội.</li>
+<li><b>Đọc Challenges:</b> xếp theo chủ đề (Web, Forensics, Crypto, Network…); ô xanh = đã giải; ưu tiên đề điểm thấp để lấy đà; xem tab Solves (nhiều đội giải = thường dễ hơn).</li>
+<li><b>Mở đề:</b> đọc kỹ mô tả, tải file đính kèm, chú ý định dạng flag (ví dụ <code>SNV{...}</code>).</li>
+<li><b>Nộp flag:</b> dán qua Notepad trước để loại bỏ dấu cách/xuống dòng thừa, kiểm tra hoa/thường, rồi Submit.</li>
+</ol>
+<table><thead><tr><th>Thông báo</th><th>Ý nghĩa &amp; xử lý</th></tr></thead><tbody>
+<tr><td>Correct</td><td>Đúng, đã cộng điểm</td></tr>
+<tr><td>Incorrect</td><td>Sai — xem lại định dạng và nội dung, <b>không</b> nộp dò liên tục</td></tr>
+<tr><td>Too fast / Rate limit</td><td>Nộp quá nhanh, bị tạm khóa vài giây — chờ rồi nộp lại</td></tr>
+<tr><td>Already solved</td><td>Đội đã giải đề này rồi</td></tr>
+</tbody></table>
+</section>
+
+<section id="wazuh">
+<h2>Cẩm nang 2 — Wazuh &amp; Kibana</h2>
+<p>Wazuh thu nhật ký qua agent cài trên từng máy, so với bộ luật và sinh cảnh báo có chấm mức độ. Đây thường là nơi Blue Team <b>phát hiện tấn công đầu tiên</b>. Giao diện Kibana/Wazuh Dashboard hiển thị cảnh báo theo thời gian thực.</p>
+<div class="fig">
+<svg viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5">
+<rect x="20" y="20" width="660" height="150" rx="10" fill="var(--win)" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="28" rx="10" fill="var(--winbar)"/>
+<circle cx="40" cy="34" r="5" fill="#ff5f56"/><circle cx="58" cy="34" r="5" fill="#ffbd2e"/><circle cx="76" cy="34" r="5" fill="#27c93f"/>
+<text x="350" y="38" text-anchor="middle" fill="#5a616b">Wazuh — Security Alerts (mô phỏng)</text>
+<g font-size="11">
+<rect x="36" y="60" width="628" height="30" rx="5" fill="#fbeaea" stroke="#d64545"/><text x="48" y="79" fill="currentColor">Lv 12 · WEB01 · SQL injection · src 203.0.113.45 · 08:20:14</text>
+<rect x="36" y="94" width="628" height="30" rx="5" fill="#fdf3e3" stroke="#c98a1a"/><text x="48" y="113" fill="currentColor">Lv 10 · DC01 · Multiple authentication failures · nv.ketoan · 09:08</text>
+<rect x="36" y="128" width="628" height="30" rx="5" fill="#e7f6ec" stroke="#2e9e5b"/><text x="48" y="147" fill="currentColor">Lv 5 · FS01 · New file in web dir · /uploads/avatar.php · 08:42</text>
+</g>
+</svg>
+<div class="cap">Bảng cảnh báo Wazuh · dữ liệu mô phỏng</div>
+</div>
+<h3>Các trường cần đọc trong một cảnh báo</h3>
+<table><thead><tr><th>Trường</th><th>Ý nghĩa</th></tr></thead><tbody>
+<tr><td><code>rule.level</code></td><td>Mức độ 0–15; từ 10 xem ngay, 12+ nghiêm trọng</td></tr>
+<tr><td><code>rule.description</code></td><td>Mô tả cảnh báo (ví dụ "SQL injection")</td></tr>
+<tr><td><code>agent.name</code></td><td>Máy phát sinh cảnh báo</td></tr>
+<tr><td><code>data.srcip</code></td><td>IP nguồn — xác định kẻ tấn công</td></tr>
+<tr><td><code>syscheck.path</code></td><td>File bị thêm/sửa — dùng để tìm webshell</td></tr>
+<tr><td><code>rule.mitre.id</code></td><td>Kỹ thuật MITRE ATT&amp;CK tương ứng</td></tr>
+</tbody></table>
+<h3>Mẫu truy vấn (KQL) trong ô Search</h3>
+<pre><code>rule.level &gt;= 10
+data.srcip : "203.0.113.45"
+rule.groups : "authentication_failed"
+syscheck.event : "added" and syscheck.path : *.php</code></pre>
+<h3>Phát hiện nâng cao: Sysmon + luật tùy chỉnh</h3>
+<p>Cài Sysmon trên máy Windows để có log chi tiết hành vi. Các sự kiện quan trọng:</p>
+<table><thead><tr><th>Sysmon ID</th><th>Ý nghĩa</th></tr></thead><tbody>
+<tr><td>1</td><td>Tạo tiến trình (có dòng lệnh đầy đủ)</td></tr>
+<tr><td>3</td><td>Kết nối mạng — phát hiện C2</td></tr>
+<tr><td>10</td><td>Truy cập tiến trình khác (lsass → nghi mimikatz)</td></tr>
+<tr><td>11</td><td>Tạo file — phát hiện drop mã độc</td></tr>
+<tr><td>22</td><td>Truy vấn DNS — phát hiện tên miền C2</td></tr>
+</tbody></table>
+<p>Viết luật tùy chỉnh trong <code>/var/ossec/etc/rules/local_rules.xml</code>:</p>
+<pre><code>&lt;rule id="100010" level="12"&gt;
+  &lt;if_sid&gt;61650&lt;/if_sid&gt;
+  &lt;field name="win.eventdata.targetImage"&gt;lsass.exe&lt;/field&gt;
+  &lt;description&gt;Nghi lấy cắp thông tin đăng nhập (truy cập lsass)&lt;/description&gt;
+  &lt;mitre&gt;&lt;id&gt;T1003&lt;/id&gt;&lt;/mitre&gt;
+&lt;/rule&gt;</code></pre>
+</section>
+
+<section id="wireshark">
+<h2>Cẩm nang 3 — Wireshark</h2>
+<div class="fig">
+<svg viewBox="0 0 700 200" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11">
+<rect x="20" y="20" width="660" height="170" rx="10" fill="var(--win)" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="28" rx="10" fill="var(--winbar)"/>
+<circle cx="40" cy="34" r="5" fill="#ff5f56"/><circle cx="58" cy="34" r="5" fill="#ffbd2e"/><circle cx="76" cy="34" r="5" fill="#27c93f"/>
+<text x="350" y="38" text-anchor="middle" fill="#5a616b">Wireshark (mô phỏng)</text>
+<rect x="36" y="56" width="628" height="22" rx="4" fill="var(--panel)" stroke="var(--line)"/><text x="48" y="71" font-family="monospace" fill="#2e9e5b">ftp</text><text x="640" y="71" text-anchor="end" fill="#5a616b">Apply</text>
+<g font-family="monospace" font-size="10">
+<rect x="36" y="84" width="628" height="18" fill="var(--panel)"/><text x="44" y="97" fill="#5a616b">12  10.0.0.5 → 10.0.0.9  FTP  Request: USER admin</text>
+<rect x="36" y="102" width="628" height="18" fill="var(--accent-soft)"/><text x="44" y="115" fill="currentColor">13  10.0.0.5 → 10.0.0.9  FTP  Request: PASS Bk@2026!</text>
+<rect x="36" y="120" width="628" height="18" fill="var(--panel)"/><text x="44" y="133" fill="#5a616b">14  10.0.0.9 → 10.0.0.5  FTP  Response: 230 Login OK</text>
+</g>
+<rect x="36" y="146" width="628" height="36" rx="4" fill="var(--code-bg)" stroke="var(--line)"/><text x="48" y="168" font-size="10" fill="#5a616b">Follow TCP Stream → thấy mật khẩu truyền dạng rõ</text>
+</svg>
+<div class="cap">Wireshark lọc FTP + Follow Stream · dữ liệu mô phỏng</div>
+</div>
+<h3>Quy trình 5 bước</h3>
+<ol>
+<li>Statistics → Capture File Properties (khoảng thời gian, số gói)</li>
+<li>Statistics → Protocol Hierarchy (trong file có giao thức gì)</li>
+<li>Statistics → Conversations (ai nói chuyện với ai, lưu lượng bất thường)</li>
+<li>Lọc theo tình huống cần điều tra</li>
+<li>Follow Stream / Export Objects (đọc sâu một phiên, lấy bằng chứng)</li>
+</ol>
+<table><thead><tr><th>Cần tìm</th><th>Bộ lọc</th></tr></thead><tbody>
+<tr><td>Quét cổng</td><td><code>tcp.flags.syn==1 and tcp.flags.ack==0</code></td></tr>
+<tr><td>Yêu cầu POST (đăng nhập/upload)</td><td><code>http.request.method == "POST"</code></td></tr>
+<tr><td>SQL Injection</td><td><code>http.request.uri contains "union"</code></td></tr>
+<tr><td>Giao thức lộ mật khẩu rõ</td><td><code>ftp or telnet or pop or imap or http</code></td></tr>
+<tr><td>Tìm chuỗi bất kỳ</td><td><code>frame contains "password"</code></td></tr>
+<tr><td>Lưu lượng tới một IP nghi ngờ</td><td><code>ip.addr == 192.168.56.66</code></td></tr>
+</tbody></table>
+<h3>Giải mã HTTPS/TLS từng bước</h3>
+<ol>
+<li>Trên máy bắt gói, đặt biến môi trường <code>SSLKEYLOGFILE</code> <b>trước khi</b> mở trình duyệt. Linux/macOS: <code>export SSLKEYLOGFILE=~/sslkeys.log</code>. Windows: đặt trong System Environment Variables.</li>
+<li>Mở trình duyệt từ phiên đó — nó sẽ ghi khóa phiên vào file; bắt gói song song.</li>
+<li>Trong Wireshark: Edit → Preferences → Protocols → TLS → (Pre)-Master-Secret log filename → chọn file khóa.</li>
+<li>Gói HTTPS giờ hiện nội dung HTTP bên trong; dùng Follow HTTP Stream, Export Objects như với HTTP thường.</li>
+</ol>
+<div class="note">Chỉ áp dụng cho máy trong môi trường diễn tập mình kiểm soát. Không có file khóa thì không thể giải mã — đúng như giới hạn thực tế.</div>
+</section>
+
+<section id="windows">
+<h2>Cẩm nang 4 — Công cụ Windows</h2>
+<div class="fig">
+<svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11">
+<rect x="20" y="20" width="660" height="140" rx="10" fill="var(--win)" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="28" rx="10" fill="var(--winbar)"/>
+<circle cx="40" cy="34" r="5" fill="#ff5f56"/><circle cx="58" cy="34" r="5" fill="#ffbd2e"/><circle cx="76" cy="34" r="5" fill="#27c93f"/>
+<text x="350" y="38" text-anchor="middle" fill="#5a616b">Event Viewer — Security (mô phỏng)</text>
+<g font-size="10.5">
+<rect x="36" y="56" width="628" height="24" fill="var(--panel)" stroke="var(--line)"/><text x="48" y="72" fill="#5a616b">4625  Audit Failure  nv.ketoan  09:05 – 09:09  (× 48 lần)</text>
+<rect x="36" y="80" width="628" height="24" fill="var(--accent-soft)"/><text x="48" y="96" fill="currentColor">4624  Audit Success  nv.ketoan  Logon Type 3  09:10:22</text>
+<rect x="36" y="104" width="628" height="24" fill="var(--panel)" stroke="var(--line)"/><text x="48" y="120" fill="#5a616b">4672  Special privileges assigned  nv.ketoan  09:10:23</text>
+<rect x="36" y="128" width="628" height="24" fill="#fbeaea"/><text x="48" y="144" fill="currentColor">4720  User account created  svc_backup  09:14:01</text>
+</g>
+</svg>
+<div class="cap">Event Viewer: brute force thành công rồi tạo tài khoản cửa sau · mô phỏng</div>
+</div>
+<h3>Event Viewer — mã sự kiện cần thuộc</h3>
+<table><thead><tr><th>Mã</th><th>Ý nghĩa</th><th>Đáng ngờ khi</th></tr></thead><tbody>
+<tr><td>4624</td><td>Đăng nhập thành công</td><td>Logon Type 3 (qua mạng) từ máy chủ DMZ, ngoài giờ</td></tr>
+<tr><td>4625</td><td>Đăng nhập thất bại</td><td>Hàng chục lần từ một IP → brute force</td></tr>
+<tr><td>4672</td><td>Gán đặc quyền đặc biệt</td><td>Ngay sau 4624 của tài khoản thường → leo quyền</td></tr>
+<tr><td>4720 / 4728</td><td>Tạo tài khoản / thêm vào nhóm admin</td><td>Trong lúc đang xảy ra sự cố</td></tr>
+<tr><td>7045</td><td>Cài dịch vụ mới</td><td>Đường dẫn lạ (Public, Temp, AppData)</td></tr>
+<tr><td>1102</td><td>Nhật ký bảo mật bị xóa</td><td>Gần như chắc chắn là kẻ tấn công xóa dấu vết</td></tr>
+</tbody></table>
+<h3>Sysinternals — Process Explorer &amp; Autoruns</h3>
+<p><b>Process Explorer:</b> bật Options → Verify Image Signatures. Tiến trình đáng ngờ khi: không có chữ ký, chạy từ <code>C:\Users\Public</code> hoặc <code>Temp</code>, tên giả tiến trình hệ thống (ví dụ <code>svchost.exe</code> chạy ngoài <code>System32</code>), quan hệ cha–con bất thường (<code>winword.exe → powershell.exe</code>).</p>
+<p><b>Thao tác an toàn:</b> <b>Suspend</b> tiến trình và lấy dump <b>trước</b>, Kill Process sau — để giữ bằng chứng.</p>
+<p><b>Autoruns:</b> liệt kê mọi thứ tự khởi động cùng Windows; lọc bỏ mục có chữ ký Microsoft để tìm điểm "duy trì" (persistence) của mã độc.</p>
+</section>
+
+<section id="linux">
+<h2>Cẩm nang 5 — Lệnh điều tra Linux</h2>
+<div class="fig">
+<svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11">
+<rect x="20" y="20" width="660" height="120" rx="10" fill="#0d1117" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="26" rx="10" fill="#161b22"/>
+<circle cx="40" cy="33" r="5" fill="#ff5f56"/><circle cx="58" cy="33" r="5" fill="#ffbd2e"/><circle cx="76" cy="33" r="5" fill="#27c93f"/>
+<text x="350" y="37" text-anchor="middle" font-size="10" fill="#8b949e">analyst@ir-box: ~ (mô phỏng)</text>
+<g font-family="monospace" font-size="10.5">
+<text x="40" y="66" fill="#7ee787">$ grep "Failed password" /var/log/auth.log | grep -oE "from [0-9.]+" | sort | uniq -c</text>
+<text x="56" y="84" fill="#c9d1d9">  48 from 203.0.113.45</text>
+<text x="40" y="104" fill="#7ee787">$ find /var/www -name "*.php" -mmin -120</text>
+<text x="56" y="122" fill="#f0883e">/var/www/html/uploads/avatar.php</text>
+</g>
+</svg>
+<div class="cap">Terminal điều tra Linux · dữ liệu mô phỏng</div>
+</div>
+<pre><code># Đăng nhập thất bại theo IP (dò mật khẩu SSH)
+sudo grep "Failed password" /var/log/auth.log | grep -oE "from [0-9.]+" | sort | uniq -c | sort -nr
+
+# IP gửi nhiều yêu cầu web nhất
+sudo awk '{print $1}' /var/log/apache2/access.log | sort | uniq -c | sort -nr | head
+
+# File .php mới tạo trong thư mục web (nghi webshell)
+sudo find /var/www -type f -name "*.php" -mmin -120 -ls
+
+# Tiến trình đang chạy + kết nối mạng
+sudo ss -tunap
+ps aux --sort=-%cpu | head
+
+# Tác vụ định thời (cron) — nơi mã độc hay cài để duy trì
+sudo crontab -l ; ls -la /etc/cron.*
+
+# Tài khoản có quyền đăng nhập
+grep -vE "/nologin|/false" /etc/passwd</code></pre>
+<div class="note">Luôn ghi lại lệnh và kết quả vào nhật ký điều tra kèm giờ. Khi lấy file làm bằng chứng, tính hash <code>sha256sum</code> ngay để chứng minh không bị thay đổi.</div>
+</section>
+
+<section id="volatility">
+<h2>Cẩm nang 6 — Volatility 3 &amp; Autopsy</h2>
+<div class="warn">Khi cô lập máy nhiễm: cắt mạng nhưng <b>KHÔNG tắt nguồn</b> — RAM chứa tiến trình độc, kết nối C2, khóa giải mã sẽ mất khi tắt máy. Chụp RAM trước bằng công cụ như WinPMEM/DumpIt.</div>
+<div class="fig">
+<svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11">
+<rect x="20" y="20" width="660" height="120" rx="10" fill="#0d1117" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="26" rx="10" fill="#161b22"/>
+<circle cx="40" cy="33" r="5" fill="#ff5f56"/><circle cx="58" cy="33" r="5" fill="#ffbd2e"/><circle cx="76" cy="33" r="5" fill="#27c93f"/>
+<text x="350" y="37" text-anchor="middle" font-size="10" fill="#8b949e">volatility3 — windows.pstree (mô phỏng)</text>
+<g font-family="monospace" font-size="10.5" fill="#c9d1d9">
+<text x="40" y="66">explorer.exe  2104</text>
+<text x="56" y="84">└─ winword.exe  3312</text>
+<text x="72" y="102" fill="#f0883e">   └─ powershell.exe  4120   -enc SQBFAFgA...</text>
+<text x="88" y="120" fill="#ff7b72">      └─ svch0st.exe  4288   → 192.168.56.66:4444</text>
+</g>
+</svg>
+<div class="cap">Cây tiến trình Volatility: Word sinh PowerShell sinh tiến trình giả · mô phỏng</div>
+</div>
+<pre><code>vol -f mem.raw windows.pstree       # cây tiến trình: ai sinh ra ai
+vol -f mem.raw windows.cmdline      # dòng lệnh đầy đủ của từng tiến trình
+vol -f mem.raw windows.netscan      # kết nối mạng → tìm IP C2
+vol -f mem.raw windows.malfind      # phát hiện mã chèn vào tiến trình
+vol -f mem.raw windows.dlllist --pid 4288   # DLL mà tiến trình nạp
+
+# Quét YARA trong RAM (tìm mẫu mã độc đã biết)
+vol -f mem.raw windows.vadyarascan.VadYaraScan --yara-file rules.yar
+
+# Dựng dòng thời gian sự kiện từ RAM
+vol -f mem.raw timeliner | grep "09:3"</code></pre>
+<h3>Autopsy (điều tra ổ đĩa)</h3>
+<ol>
+<li>New Case → nhập tên vụ việc, điều tra viên.</li>
+<li>Add Data Source → chọn ảnh đĩa (.E01/.dd).</li>
+<li>Chờ Ingest Modules chạy, rồi xem: Deleted Files (file đã xóa), Web History, Recent Documents, Timeline.</li>
+<li>Extract / Tag các bằng chứng tìm được.</li>
+<li>Generate Report (HTML/Excel) để đính kèm báo cáo sự cố.</li>
+</ol>
+</section>
+
+<section id="kiemthu">
+<h2>Cẩm nang 7 — Kiểm thử web (Burp Suite &amp; sqlmap)</h2>
+<div class="warn">Chỉ kiểm thử ứng dụng do đơn vị sở hữu, trên môi trường staging/diễn tập, có văn bản cho phép. Báo trước cho Blue Team (IP nguồn, khung giờ) để phân biệt với tấn công thật.</div>
+<div class="fig">
+<svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11">
+<rect x="20" y="20" width="660" height="140" rx="10" fill="var(--win)" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="28" rx="10" fill="var(--winbar)"/>
+<circle cx="40" cy="34" r="5" fill="#ff5f56"/><circle cx="58" cy="34" r="5" fill="#ffbd2e"/><circle cx="76" cy="34" r="5" fill="#27c93f"/>
+<text x="350" y="38" text-anchor="middle" fill="#5a616b">Burp Suite — Repeater (mô phỏng)</text>
+<rect x="36" y="58" width="306" height="94" rx="5" fill="var(--panel)" stroke="var(--line)"/>
+<text x="48" y="76" font-size="9.5" font-family="monospace" fill="#5a616b">Request</text>
+<text x="48" y="94" font-size="9.5" font-family="monospace" fill="currentColor">GET /tin-tuc?id=12' --</text>
+<text x="48" y="110" font-size="9.5" font-family="monospace" fill="currentColor">Host: staging.local</text>
+<rect x="358" y="58" width="306" height="94" rx="5" fill="var(--panel)" stroke="var(--line)"/>
+<text x="370" y="76" font-size="9.5" font-family="monospace" fill="#5a616b">Response</text>
+<text x="370" y="94" font-size="9.5" font-family="monospace" fill="#ff7b72">HTTP/1.1 500 Error</text>
+<text x="370" y="110" font-size="9.5" font-family="monospace" fill="currentColor">SQL syntax error near...</text>
+<text x="370" y="128" font-size="9" fill="#c98a1a">→ dấu hiệu SQL Injection</text>
+</svg>
+<div class="cap">Burp Repeater: thử dấu nháy, server báo lỗi SQL · mô phỏng</div>
+</div>
+<h3>Burp Suite — quy trình thủ công</h3>
+<ol>
+<li>Mở Burp's browser → duyệt ứng dụng; request được ghi vào Target → Site map.</li>
+<li>Chuột phải một request → Send to Repeater.</li>
+<li>Sửa tham số: thêm <code>'</code> để thử SQLi, thêm <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> để thử XSS → Send.</li>
+<li>Đọc response: mã 500 hoặc thông báo lỗi SQL = nghi SQLi; input phản chiếu nguyên văn chưa escape = nghi XSS.</li>
+<li>Intruder để thử nhiều giá trị tự động (dò tham số, brute nhẹ) — dùng có kiểm soát.</li>
+</ol>
+<h3>sqlmap — kiểm tra SQLi tự động</h3>
+<pre><code># Kiểm tra một tham số
+sqlmap -u "http://staging.local/tin-tuc?id=12" --batch
+
+# Dùng request đã lưu từ Burp (giữ nguyên cookie, header)
+sqlmap -r request.txt --batch
+
+# Nếu xác nhận có lỗi: liệt kê CSDL (chỉ trên hệ thống của mình)
+sqlmap -r request.txt --batch --dbs</code></pre>
+<p><b>Mỗi lỗ hổng tìm được phải dẫn tới bản vá:</b> SQLi → prepared statement; XSS → mã hóa đầu ra + CSP; upload tùy tiện → kiểm tra loại file thật + cấm thực thi trong thư mục upload.</p>
+</section>
+
+<section id="cyberchef">
+<h2>Cẩm nang 8 — CyberChef &amp; phân tích file</h2>
+<div class="fig">
+<svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11">
+<rect x="20" y="20" width="660" height="140" rx="10" fill="var(--win)" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="28" rx="10" fill="var(--winbar)"/>
+<circle cx="40" cy="34" r="5" fill="#ff5f56"/><circle cx="58" cy="34" r="5" fill="#ffbd2e"/><circle cx="76" cy="34" r="5" fill="#27c93f"/>
+<text x="350" y="38" text-anchor="middle" fill="#5a616b">CyberChef (mô phỏng)</text>
+<rect x="36" y="58" width="150" height="94" rx="5" fill="var(--panel)" stroke="var(--line)"/><text x="111" y="76" text-anchor="middle" font-size="10" fill="#5a616b">Operations</text><text x="111" y="98" text-anchor="middle" font-size="9.5" fill="currentColor">From Base64</text><text x="111" y="116" text-anchor="middle" font-size="9.5" fill="currentColor">Magic</text>
+<rect x="196" y="58" width="150" height="94" rx="5" fill="var(--accent-soft)" stroke="#2f6fed"/><text x="271" y="76" text-anchor="middle" font-size="10" fill="#5a616b">Recipe</text><text x="271" y="98" text-anchor="middle" font-size="9.5" fill="currentColor">From Base64 ×2</text>
+<rect x="356" y="58" width="308" height="44" rx="5" fill="var(--panel)" stroke="var(--line)"/><text x="368" y="76" font-size="9.5" fill="#5a616b">Input</text><text x="368" y="92" font-size="9" font-family="monospace" fill="currentColor">U0ZaN2VXbHBlV0Zw...</text>
+<rect x="356" y="108" width="308" height="44" rx="5" fill="#e7f6ec" stroke="#2e9e5b"/><text x="368" y="126" font-size="9.5" fill="#5a616b">Output</text><text x="368" y="142" font-size="10" font-family="monospace" fill="#2e9e5b">SNV{giai_ma_nhieu_lop}</text>
+</svg>
+<div class="cap">CyberChef: giải Base64 hai lớp ra flag · mô phỏng</div>
+</div>
+<p>Bốn vùng: Operations (trái), Recipe (giữa — kéo thao tác vào đây), Input (phải trên), Output (phải dưới). Không biết dạng mã hóa thì kéo <b>Magic</b> để CyberChef tự dò.</p>
+<table><thead><tr><th>Nhận biết</th><th>Thao tác</th></tr></thead><tbody>
+<tr><td>Kết thúc <code>=</code> hoặc <code>==</code></td><td>From Base64</td></tr>
+<tr><td>Chỉ gồm 0–9, a–f</td><td>From Hex</td></tr>
+<tr><td>Nhiều <code>%20</code>, <code>%2F</code></td><td>URL Decode</td></tr>
+<tr><td>Chữ cái bị dịch đều</td><td>ROT13 / Caesar</td></tr>
+<tr><td>Dạng <code>\u00..</code></td><td>Unescape Unicode</td></tr>
+</tbody></table>
+<h3>Lệnh phân tích file đi kèm</h3>
+<pre><code>file bi_an.bin            # loại file thật (bỏ qua phần mở rộng)
+exiftool anh.jpg         # metadata ẩn (GPS, comment, tác giả)
+strings -n 6 mau.bin     # chuỗi văn bản trong file nhị phân
+binwalk -e anh.jpg       # phát hiện &amp; tách file bị giấu bên trong
+sha256sum mau.bin        # hash để tra cứu &amp; chứng minh toàn vẹn</code></pre>
+</section>
+
+<section id="chan">
+<h2>Cẩm nang 9 — Chặn IP, cô lập máy, khóa tài khoản</h2>
+<div class="note">Trước khi chặn: đội trưởng duyệt, ghi nhật ký (giờ, đối tượng, lý do), và chắc chắn đúng IP/tài khoản — chặn nhầm sẽ làm sập dịch vụ của chính mình.</div>
+<div class="fig">
+<svg viewBox="0 0 700 120" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11">
+<defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e9e5b"/></marker></defs>
+<g>
+<rect x="20" y="44" width="110" height="40" rx="7" fill="#e7f6ec" stroke="#2e9e5b"/><text x="75" y="68" text-anchor="middle" fill="currentColor">Cô lập</text>
+<rect x="155" y="44" width="120" height="40" rx="7" fill="#e7f6ec" stroke="#2e9e5b"/><text x="215" y="68" text-anchor="middle" fill="currentColor">Thu bằng chứng</text>
+<rect x="300" y="44" width="120" height="40" rx="7" fill="#e7f6ec" stroke="#2e9e5b"/><text x="360" y="68" text-anchor="middle" fill="currentColor">Chặn / khóa</text>
+<rect x="445" y="44" width="110" height="40" rx="7" fill="#e7f6ec" stroke="#2e9e5b"/><text x="500" y="68" text-anchor="middle" fill="currentColor">Vá &amp; khôi phục</text>
+<rect x="580" y="44" width="100" height="40" rx="7" fill="#eaf1fe" stroke="#2f6fed"/><text x="630" y="68" text-anchor="middle" fill="currentColor">Báo cáo</text>
+</g>
+<g stroke="#2e9e5b" fill="none"><path d="M130 64H155" marker-end="url(#g)"/><path d="M275 64H300" marker-end="url(#g)"/><path d="M420 64H445" marker-end="url(#g)"/><path d="M555 64H580" marker-end="url(#g)"/></g>
+</svg>
+<div class="cap">Thứ tự xử lý ngăn chặn</div>
+</div>
+<pre><code># Chặn IP — Linux (ufw)
+sudo ufw deny from 203.0.113.45
+# Chặn IP — Linux (iptables)
+sudo iptables -A INPUT -s 203.0.113.45 -j DROP
+# Chặn IP — Windows (PowerShell)
+New-NetFirewallRule -DisplayName "Block-Attacker" -Direction Inbound `
+  -RemoteAddress 203.0.113.45 -Action Block
+
+# Khóa &amp; đổi mật khẩu tài khoản bị chiếm (Active Directory)
+Disable-ADAccount -Identity nv.ketoan
+Set-ADAccountPassword -Identity nv.ketoan -Reset
+# Buộc đăng xuất mọi phiên của tài khoản đó
+# (thu hồi Kerberos ticket / reset lần đăng nhập)</code></pre>
+<p><b>Cô lập máy nhiễm:</b> chặn ở pfSense (tách VLAN/LAN) hoặc tắt cổng switch của máy đó. <b>KHÔNG tắt nguồn</b> — chụp RAM trước. Nếu là máy ảo, có thể snapshot để giữ nguyên hiện trạng điều tra.</p>
+<p><b>Chặn ở tường lửa vành đai (pfSense):</b> Firewall → Rules → thêm luật block IP nguồn ở interface WAN; hoặc dùng pfBlockerNG để chặn theo danh sách.</p>
+</section>
+
+<section id="thehive">
+<h2>Cẩm nang 10 — TheHive &amp; mẫu báo cáo sự cố</h2>
+<div class="fig">
+<svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11">
+<rect x="20" y="20" width="660" height="120" rx="10" fill="var(--win)" stroke="var(--line)"/>
+<rect x="20" y="20" width="660" height="28" rx="10" fill="var(--winbar)"/>
+<circle cx="40" cy="34" r="5" fill="#ff5f56"/><circle cx="58" cy="34" r="5" fill="#ffbd2e"/><circle cx="76" cy="34" r="5" fill="#27c93f"/>
+<text x="350" y="38" text-anchor="middle" fill="#5a616b">TheHive — Case #IR-2026-07 (mô phỏng)</text>
+<rect x="36" y="58" width="200" height="30" rx="5" fill="#fbeaea" stroke="#d64545"/><text x="48" y="77" fill="currentColor">Severity: HIGH · TLP:AMBER</text>
+<g font-size="10">
+<text x="48" y="106" fill="#5a616b">Observable: 203.0.113.45 (ip) — IOC</text>
+<text x="48" y="122" fill="#5a616b">Observable: avatar.php (filename) — IOC</text>
+<text x="400" y="106" fill="#5a616b">Task: Chặn IP ✓ (Đội 3)</text>
+<text x="400" y="122" fill="#5a616b">Task: Khôi phục FS01 ⏳</text>
+</g>
+</svg>
+<div class="cap">TheHive quản lý một case sự cố · dữ liệu mô phỏng</div>
+</div>
+<p>TheHive giúp quản lý sự cố có cấu trúc: <b>Case</b> (vụ việc) → <b>Tasks</b> (phân việc cho từng thành viên) → <b>Observables</b> (IP, hash, tên file — đánh dấu là IOC) → <b>Task Log</b> (nhật ký đội có dấu thời gian) → <b>Close Case</b> khi xử lý xong.</p>
+<h3>Mẫu báo cáo sự cố (7 phần)</h3>
+<ol>
+<li><b>Thông tin chung:</b> tên đội, thời gian phát hiện, người lập báo cáo.</li>
+<li><b>Diễn biến theo thời gian:</b> bảng giờ – hành động của kẻ tấn công – phản ứng của đội.</li>
+<li><b>Phạm vi ảnh hưởng:</b> máy chủ/dịch vụ/dữ liệu nào bị tác động.</li>
+<li><b>Bằng chứng (IOC):</b> danh sách IP, hash, tên file, tài khoản liên quan.</li>
+<li><b>Nguyên nhân:</b> lỗ hổng bị khai thác (ví dụ SQLi do không dùng prepared statement).</li>
+<li><b>Biện pháp đã thực hiện:</b> từng bước cô lập/chặn/vá/khôi phục, kèm giờ.</li>
+<li><b>Đề xuất phòng ngừa:</b> việc cần làm để không tái diễn.</li>
+</ol>
+</section>
+
+<section id="webshell">
+<h2>Phát hiện, phân tích &amp; xử lý webshell</h2>
+<div class="fig">
+<svg viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="11.5">
+<defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa4b2"/></marker></defs>
+<text x="20" y="22" font-size="14" font-weight="600" fill="currentColor">Vòng đời webshell và điểm Blue Team chặn</text>
+<text x="20" y="46" font-size="11" font-weight="600" fill="#d64545">KẺ TẤN CÔNG</text>
+<g>
+<rect x="20" y="56" width="150" height="44" rx="7" fill="#fbeaea" stroke="#d64545"/><text x="95" y="76" text-anchor="middle" font-weight="600" fill="currentColor">1. Upload file độc</text><text x="95" y="92" text-anchor="middle" font-size="10" fill="#5a616b">qua lỗ upload/SQLi</text>
+<rect x="190" y="56" width="150" height="44" rx="7" fill="#fbeaea" stroke="#d64545"/><text x="265" y="76" text-anchor="middle" font-weight="600" fill="currentColor">2. Webshell trên server</text>
+<rect x="360" y="56" width="150" height="44" rx="7" fill="#fbeaea" stroke="#d64545"/><text x="435" y="76" text-anchor="middle" font-weight="600" fill="currentColor">3. Gọi qua trình duyệt</text>
+<rect x="530" y="56" width="150" height="44" rx="7" fill="#fbeaea" stroke="#d64545"/><text x="605" y="76" text-anchor="middle" font-weight="600" fill="currentColor">4. Chạy lệnh</text>
+</g>
+<g stroke="#9aa4b2" fill="none"><path d="M170 78H190" marker-end="url(#c)"/><path d="M340 78H360" marker-end="url(#c)"/><path d="M510 78H530" marker-end="url(#c)"/></g>
+<text x="20" y="150" font-size="11" font-weight="600" fill="#2e9e5b">BLUE TEAM CHẶN / PHÁT HIỆN</text>
+<g stroke="#2e9e5b" fill="none" stroke-dasharray="4 3"><path d="M95 160V102" marker-end="url(#c)"/><path d="M265 160V102" marker-end="url(#c)"/><path d="M435 160V102" marker-end="url(#c)"/><path d="M605 160V102" marker-end="url(#c)"/></g>
+<g>
+<rect x="20" y="160" width="150" height="44" rx="7" fill="#e7f6ec" stroke="#2e9e5b"/><text x="95" y="180" text-anchor="middle" font-weight="600" fill="currentColor">Kiểm tra loại file</text><text x="95" y="196" text-anchor="middle" font-size="10" fill="#5a616b">whitelist, magic bytes</text>
+<rect x="190" y="160" width="150" height="44" rx="7" fill="#e7f6ec" stroke="#2e9e5b"/><text x="265" y="180" text-anchor="middle" font-weight="600" fill="currentColor">FIM phát hiện file mới</text><text x="265" y="196" text-anchor="middle" font-size="10" fill="#5a616b">Wazuh, find, YARA</text>
+<rect x="360" y="160" width="150" height="44" rx="7" fill="#e7f6ec" stroke="#2e9e5b"/><text x="435" y="180" text-anchor="middle" font-weight="600" fill="currentColor">Cấm thực thi PHP</text><text x="435" y="196" text-anchor="middle" font-size="10" fill="#5a616b">.htaccess / Nginx</text>
+<rect x="530" y="160" width="150" height="44" rx="7" fill="#e7f6ec" stroke="#2e9e5b"/><text x="605" y="180" text-anchor="middle" font-weight="600" fill="currentColor">Log POST bất thường</text><text x="605" y="196" text-anchor="middle" font-size="10" fill="#5a616b">cô lập, gỡ bỏ</text>
+</g>
+</svg>
+<div class="cap">Vòng đời webshell · 4 điểm Blue Team chặn</div>
+</div>
+<h3>Dấu hiệu nhận biết</h3>
+<ul>
+<li>File <code>.php</code>/<code>.jsp</code>/<code>.aspx</code> lạ trong thư mục upload/ảnh.</li>
+<li>Nội dung chứa <code>eval()</code>, <code>system()</code>, <code>shell_exec()</code>, <code>base64_decode()</code>, <code>assert()</code>.</li>
+<li>Access log có nhiều POST tới một file ảnh/upload bất thường.</li>
+<li>Wazuh FIM cảnh báo "file added" trong thư mục web.</li>
+</ul>
+<h3>Lệnh phát hiện</h3>
+<pre><code># File PHP trong thư mục upload (vốn chỉ nên chứa ảnh)
+find /var/www -path "*/uploads/*" -name "*.php" -ls
+
+# Quét hàm nguy hiểm trong mã nguồn web
+grep -rlE "eval\(|system\(|shell_exec|passthru|base64_decode|gzinflate" /var/www
+
+# Truy vết ai gọi webshell (giờ, IP)
+grep "avatar.php" /var/log/apache2/access.log</code></pre>
+<h3>Vá gốc — cấm thực thi PHP trong thư mục upload</h3>
+<pre><code># Apache: đặt .htaccess trong thư mục uploads
+&lt;FilesMatch "\.(php|phtml|php[0-9])$"&gt;
+    Require all denied
+&lt;/FilesMatch&gt;
+
+# Nginx: trong server block
+location ^~ /uploads/ { location ~ \.php$ { deny all; } }</code></pre>
+<div class="ok">Sau khi xóa webshell, phải vá luôn lỗ hổng cho phép upload (kiểm tra loại file thật, đổi tên ngẫu nhiên, lưu ngoài webroot) — nếu không, kẻ tấn công sẽ upload lại.</div>
+</section>
+
+<section id="redblue">
+<h2>Red Team &amp; Blue Team</h2>
+<p>Mỗi bước Red Team tiến lên là một bước Blue Team phải chặn lại. Chặn ở bước càng sớm, thiệt hại càng nhỏ. Dưới đây là 7 giai đoạn theo Cyber Kill Chain, ghép với hành động phòng thủ.</p>
+<div class="fig">
+<svg viewBox="0 0 700 110" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="10">
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d64545"/></marker></defs>
+<g>
+<rect x="12" y="44" width="86" height="36" rx="6" fill="#fbeaea" stroke="#d64545"/><text x="55" y="66" text-anchor="middle" fill="currentColor">Trinh sát</text>
+<rect x="106" y="44" width="86" height="36" rx="6" fill="#fbeaea" stroke="#d64545"/><text x="149" y="66" text-anchor="middle" fill="currentColor">Vũ khí hóa</text>
+<rect x="200" y="44" width="86" height="36" rx="6" fill="#fbeaea" stroke="#d64545"/><text x="243" y="66" text-anchor="middle" fill="currentColor">Phát tán</text>
+<rect x="294" y="44" width="86" height="36" rx="6" fill="#fbeaea" stroke="#d64545"/><text x="337" y="66" text-anchor="middle" fill="currentColor">Khai thác</text>
+<rect x="388" y="44" width="86" height="36" rx="6" fill="#fbeaea" stroke="#d64545"/><text x="431" y="66" text-anchor="middle" fill="currentColor">Cài cắm</text>
+<rect x="482" y="44" width="86" height="36" rx="6" fill="#fbeaea" stroke="#d64545"/><text x="525" y="60" text-anchor="middle" fill="currentColor">Điều khiển</text><text x="525" y="73" text-anchor="middle" font-size="9" fill="#5a616b">C2</text>
+<rect x="576" y="44" width="100" height="36" rx="6" fill="#fbeaea" stroke="#d64545"/><text x="626" y="66" text-anchor="middle" fill="currentColor">Hành động</text>
+</g>
+<g stroke="#d64545" fill="none"><path d="M98 62H106" marker-end="url(#k)"/><path d="M192 62H200" marker-end="url(#k)"/><path d="M286 62H294" marker-end="url(#k)"/><path d="M380 62H388" marker-end="url(#k)"/><path d="M474 62H482" marker-end="url(#k)"/><path d="M568 62H576" marker-end="url(#k)"/></g>
+<text x="20" y="26" font-size="13" font-weight="600" fill="currentColor">Cyber Kill Chain — 7 giai đoạn</text>
+</svg>
+<div class="cap">Chuỗi tấn công · chặn càng sớm thiệt hại càng nhỏ</div>
+</div>
+<table><thead><tr><th>Giai đoạn</th><th>Red làm</th><th>Blue phát hiện / xử lý</th></tr></thead><tbody>
+<tr><td>Trinh sát</td><td>Quét cổng, dò thư mục, thu thập thông tin</td><td>Suricata cảnh báo scan, Wireshark Conversations · ghi nhận IP</td></tr>
+<tr><td>Xâm nhập</td><td>SQLi, dò mật khẩu, upload webshell</td><td>Log web, Wazuh · chặn IP, gỡ webshell, vá lỗ hổng</td></tr>
+<tr><td>Leo quyền</td><td>Chạy lệnh, chiếm quyền admin</td><td>Event 4672, Sysmon · Suspend tiến trình, khóa tài khoản</td></tr>
+<tr><td>Di chuyển ngang</td><td>Lan sang DC, máy chủ file</td><td>Event 4624 type 3 · cô lập theo chuỗi lây</td></tr>
+<tr><td>Duy trì</td><td>Tạo tài khoản/tác vụ cửa sau</td><td>Autoruns, Event 4720 · gỡ điểm duy trì</td></tr>
+<tr><td>C2</td><td>Kết nối ra máy chủ điều khiển lạ</td><td>Phát hiện beaconing · chặn IP/DNS</td></tr>
+<tr><td>Phá hoại</td><td>Mã hóa dữ liệu, lấy cắp</td><td>Wazuh FIM · cô lập, khôi phục từ backup</td></tr>
+</tbody></table>
+<h3>SQL Injection — cơ chế &amp; khắc phục gốc</h3>
+<p>Lỗi xảy ra khi ứng dụng ghép thẳng dữ liệu người dùng vào câu lệnh SQL. Khắc phục gốc là <b>truy vấn tham số hóa</b> (prepared statement) — tách dữ liệu khỏi câu lệnh.</p>
+<pre><code>// SAI (PHP) — ghép chuỗi
+$sql = "SELECT * FROM tin_tuc WHERE id = " . $_GET['id'];
+
+// ĐÚNG (PHP/PDO) — tham số hóa
+$stmt = $pdo-&gt;prepare("SELECT * FROM tin_tuc WHERE id = ?");
+$stmt-&gt;execute([$_GET['id']]);</code></pre>
+<pre><code># ĐÚNG (Python) — tham số hóa
+cur.execute("SELECT * FROM tin_tuc WHERE id = %s", (id,))</code></pre>
+<div class="note">Việc thực thi tấn công trên máy thật do đội chuyên trách của ban tổ chức đảm nhận trong mạng cô lập, theo luật tham chiến (ROE). Phần phòng thủ, phát hiện và khắc phục là nội dung chính của tài liệu — đó mới là kỹ năng cần rèn cho các đội.</div>
+<h3>Quy trình ứng cứu sự cố NIST (6 bước)</h3>
+<ol>
+<li><b>Chuẩn bị:</b> công cụ, quyền, quy trình, backup sẵn sàng.</li>
+<li><b>Phát hiện &amp; phân tích:</b> xác định có sự cố, mức độ, phạm vi.</li>
+<li><b>Ngăn chặn:</b> cô lập, chặn để sự cố không lan rộng.</li>
+<li><b>Loại bỏ:</b> gỡ mã độc, xóa webshell, đóng lỗ hổng.</li>
+<li><b>Khôi phục:</b> đưa dịch vụ trở lại, giám sát chặt sau khôi phục.</li>
+<li><b>Rút kinh nghiệm:</b> báo cáo, cập nhật quy trình để không tái diễn.</li>
+</ol>
+</section>
+
+<section id="ctred">
+<h2>Công cụ Red Team — đọc để phòng thủ</h2>
+<p>Trình bày ở mức: công cụ làm gì → dấu vết để lại → Blue Team phát hiện bằng gì. Mục tiêu là giúp người phòng thủ <b>nhận ra dấu vết</b> khi nhìn log, không phải hướng dẫn tấn công.</p>
+<table><thead><tr><th>Công cụ</th><th>Mục đích</th><th>Dấu vết để lại</th><th>Blue phát hiện</th></tr></thead><tbody>
+<tr><td>Nmap, masscan</td><td>Quét cổng, dò dịch vụ</td><td>Nhiều gói SYN tới nhiều cổng trong thời gian ngắn</td><td>Suricata rule scan, Wireshark</td></tr>
+<tr><td>gobuster, nikto</td><td>Dò thư mục/file ẩn</td><td>Hàng trăm mã 404 từ một IP</td><td>grep log web, đếm 404</td></tr>
+<tr><td>sqlmap, Burp</td><td>Tìm &amp; khai thác SQLi</td><td><code>union select</code>, User-Agent "sqlmap"</td><td>grep log, Suricata ET SQLi</td></tr>
+<tr><td>Hydra, Medusa</td><td>Dò mật khẩu</td><td>Nhiều Event 4625 / "Failed password"</td><td>Wazuh authentication_failed</td></tr>
+<tr><td>Metasploit</td><td>Khai thác &amp; điều khiển</td><td>Kết nối ngược (reverse shell) cổng lạ (vd 4444)</td><td>TCPView, Volatility netscan</td></tr>
+<tr><td>mimikatz</td><td>Trích thông tin đăng nhập</td><td>Truy cập tiến trình <code>lsass.exe</code></td><td>Sysmon ID 10</td></tr>
+</tbody></table>
+<div class="note">Nguyên tắc cho Blue Team: không cần thuộc cách dùng công cụ tấn công, chỉ cần thuộc <b>dấu vết</b> để nhận ra khi nhìn log và cảnh báo. Tài liệu chủ đích giữ ở mức cơ chế + dấu vết + cách phát hiện, không cung cấp chuỗi lệnh khai thác hoàn chỉnh.</div>
+</section>
+
+<div class="foot">
+<p>Bản web HTML tự chứa (một file), chạy trong mọi trình duyệt, không cần Internet. Có thể tải về host trên hệ thống nội bộ hoặc chia sẻ link.</p>
+<p>Toàn bộ hình ảnh giao diện phần mềm trong tài liệu là <b>mô phỏng</b> phục vụ huấn luyện (không phải ảnh chụp hệ thống thật); mọi IP, tài khoản, hash, flag đều là dữ liệu mô phỏng. Toàn bộ kịch bản tấn công chỉ chạy trong môi trường Cyber Range cô lập, tách biệt với hệ thống thật và Internet.</p>
+</div>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll('nav.side a')];
+const map={};links.forEach(a=>{const id=a.getAttribute('href').slice(1);const el=document.getElementById(id);if(el)map[id]=a;});
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=map[e.target.id];if(a)a.classList.add('active');}});},{rootMargin:'-20% 0px -70% 0px'});
+Object.keys(map).forEach(id=>obs.observe(document.getElementById(id)));
+links.forEach(a=>a.addEventListener('click',e=>{const el=document.getElementById(a.getAttribute('href').slice(1));if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}}));
+// Thanh tiến độ đọc + nút lên đầu
+const prog=document.getElementById('progress'),toTop=document.getElementById('toTop');
+addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;prog.style.width=p+'%';toTop.style.display=h.scrollTop>400?'block':'none';});
+toTop.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+// Nút sao chép cho mỗi khối lệnh
+document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copybtn';b.textContent='Sao chép';b.onclick=()=>{navigator.clipboard.writeText(pre.innerText.replace(/Sao chép$/,''));b.textContent='Đã chép ✓';setTimeout(()=>b.textContent='Sao chép',1500);};pre.appendChild(b);});
+// Tìm nhanh trong mục lục
+const q=document.getElementById('q');
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();links.forEach(a=>{a.style.display=(!v||a.textContent.toLowerCase().includes(v))?'block':'none';});document.querySelectorAll('nav.side .grp').forEach(g=>g.style.display=v?'none':'block');});
+</script>
+</body>
+</html>

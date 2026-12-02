@@ -1,0 +1,6 @@
+{
+  "name": "CyberLab AI - Phân Tích & Giải Đáp Thử Thách An Toàn Thông Tin",
+  "description": "Hệ thống chuyên sâu phân tích hiện trường sự cố (HSCD), quét mã độc thời gian thực (Real-time Threat Scanner), phân tích hành vi mã độc AI, Sandbox thực thi mã exploit in-browser (Pyodide & JS), quản trị RBAC và công cụ tác chiến SOC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

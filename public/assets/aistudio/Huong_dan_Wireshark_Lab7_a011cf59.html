@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn chi tiết Wireshark – Lab 7 Phân tích gói tin</title>
+<style>
+:root{
+  --bg:#f7f6f3;--panel:#ffffff;--ink:#1f2328;--quiet:#5f6670;--edge:#8a8f98;--grid:#d9dbdf;--tint:#efede8;
+  --c1:#2f6fd6;--c2:#e8692e;--c3:#2a9d8f;--c5:#d6336c;--good:#2f9e44;--bad:#d6403a;--warn:#e9a516;
+  --accent:#2f6fd6;--code:#f1f3f5;--shadow:0 1px 3px rgba(0,0,0,.06);
+}
+html[data-theme="dark"]{
+  --bg:#15171a;--panel:#1d2024;--ink:#e8eaed;--quiet:#a1a7b0;--edge:#7c828b;--grid:#3a3f45;--tint:#2a2e33;
+  --c1:#5b93ee;--c2:#f08a52;--c3:#45b8a9;--c5:#e45c8a;--good:#4cbf62;--bad:#ee6a64;--warn:#f2bd3d;
+  --accent:#5b93ee;--code:#2a2e33;--shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--grid)}
+header.top h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top input{width:260px;max-width:40vw;padding:7px 10px;border:1px solid var(--grid);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
+button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--grid);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:260px 1fr;max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow:auto;padding:20px 12px 20px 20px;font-size:14px}
+nav.toc a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+nav.toc a:hover{background:var(--tint)}
+nav.toc a.active{background:var(--accent);color:#fff}
+nav.toc .sub{padding-left:24px;font-size:13px;color:var(--quiet)}
+.progress{margin:16px 10px 0;font-size:12px;color:var(--quiet)}
+.bar{height:6px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+main{padding:24px 32px 80px;min-width:0}
+.hero{background:var(--panel);border:1px solid var(--grid);border-radius:12px;padding:22px 26px;margin-bottom:22px;box-shadow:var(--shadow)}
+.hero h1{margin:0 0 6px;font-size:26px}
+.hero p{margin:4px 0;color:var(--quiet)}
+section.card{background:var(--panel);border:1px solid var(--grid);border-radius:12px;padding:8px 26px 20px;margin-bottom:22px;box-shadow:var(--shadow);scroll-margin-top:70px}
+section.card.hide{display:none}
+h2{font-size:21px;margin:18px 0 10px}
+h3{font-size:17px;margin:22px 0 8px;padding-top:6px;border-top:1px dashed var(--grid);scroll-margin-top:70px}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:14px}
+th,td{border:1px solid var(--grid);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--tint);font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--code);padding:1px 5px;border-radius:4px}
+code.copy{cursor:copy}
+code.copy:hover{outline:1px solid var(--accent)}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:13px;position:relative}
+pre code{background:none;padding:0}
+pre .cbtn{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 8px}
+.note{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);padding:8px 14px;border-radius:6px;margin:12px 0}
+.note.red{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.q-ask{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);padding:8px 14px;border-radius:6px;margin:10px 0}
+figure{margin:14px 0 18px}
+figure svg{width:100%;height:auto;display:block;background:var(--panel);border:1px solid var(--grid);border-radius:10px}
+figcaption{font-size:13px;color:var(--quiet);margin-top:6px;text-align:center}
+ul.check{list-style:none;padding-left:4px}
+ul.check li{margin:6px 0}
+ul.check input{transform:scale(1.2);margin-right:8px}
+.kbd{display:inline-block;border:1px solid var(--grid);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px;font-family:ui-monospace,monospace;background:var(--bg)}
+td[contenteditable]{background:color-mix(in srgb,var(--warn) 7%,transparent);min-width:120px}
+td[contenteditable]:focus{outline:2px solid var(--accent)}
+.quiz .qitem{border:1px solid var(--grid);border-radius:10px;padding:10px 14px;margin:10px 0}
+.quiz label{display:block;padding:3px 0;cursor:pointer}
+.quiz .fb{font-size:13px;margin-top:6px}
+.ok{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+#toast.show{opacity:1}
+/* SVG styles */
+svg text{fill:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+svg .q{fill:var(--quiet)}
+svg .b{font-weight:600}
+svg .m{font-family:ui-monospace,Menlo,Consolas,monospace}
+svg .box{fill:none;stroke:var(--edge);stroke-width:1.25}
+svg .gridl{fill:none;stroke:var(--grid)}
+svg .tintf{fill:var(--tint)}
+svg .life{stroke:var(--grid);stroke-width:1.25;stroke-dasharray:4 4;fill:none}
+svg .life2{stroke:var(--edge);stroke-width:1.25;stroke-dasharray:4 4;fill:none}
+svg .ring{fill:var(--c1);fill-opacity:.18;stroke:var(--c1);stroke-width:1.25}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.toc{display:none}main{padding:16px}header.top input{width:160px}}
+@media print{
+  header.top,nav.toc,.noprint,pre .cbtn{display:none!important}
+  .layout{display:block}main{padding:0}
+  section.card,.hero{box-shadow:none;break-inside:auto;border:none;padding:0}
+  section.card.hide{display:block}
+  figure{break-inside:avoid}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🦈 Wireshark – Lab 7 Phân tích gói tin</h1>
+  <input id="search" type="search" placeholder="Tìm nhanh: arp, syn, http…" aria-label="Tìm trong tài liệu">
+  <button id="themeBtn" title="Đổi giao diện sáng/tối">🌓 Giao diện</button>
+  <button onclick="window.print()" title="In hoặc lưu thành PDF">🖨️ In / PDF</button>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc">
+  <a href="#s1">1. Giới thiệu</a>
+  <a href="#s2">2. Cài đặt</a>
+  <a href="#s3">3. Giao diện</a>
+  <a href="#s4">4. Bắt gói tin</a>
+  <a href="#s5">5. Display filter</a>
+  <a href="#s6">6. Bài thực hành</a>
+  <a class="sub" href="#b1">Bài 1 – ARP</a>
+  <a class="sub" href="#b2">Bài 2 – ICMP</a>
+  <a class="sub" href="#b3">Bài 3 – DNS</a>
+  <a class="sub" href="#b4">Bài 4 – TCP</a>
+  <a class="sub" href="#b5">Bài 5 – HTTP</a>
+  <a class="sub" href="#b6">Bài 6 – FTP/Telnet</a>
+  <a href="#s7">7. Công cụ nâng cao</a>
+  <a href="#s8">8. Phát hiện tấn công</a>
+  <a href="#s9">9. Báo cáo &amp; checklist</a>
+  <a href="#s10">10. Tự kiểm tra</a>
+  <div class="progress">Tiến độ checklist: <b id="progTxt">0/6</b><div class="bar"><i id="progBar"></i></div></div>
+</nav>
+
+<main>
+<div class="hero">
+  <h1>Hướng dẫn chi tiết Wireshark – Lab 7 Phân tích gói tin</h1>
+  <p>Cập nhật 26/11/2026 · Dùng cho buổi học/diễn tập An toàn thông tin (Red Team / Blue Team)</p>
+  <p>Mẹo: bấm vào bất kỳ <code>bộ lọc</code> nào để sao chép; phím <span class="kbd">/</span> để tìm nhanh.</p>
+</div>
+
+<!-- 1 -->
+<section class="card" id="s1">
+<h2>1. Giới thiệu</h2>
+<p>Wireshark là phần mềm miễn phí bắt và giải mã gói tin trên mạng, cho phép xem từng gói đi qua card mạng ở mọi tầng (Ethernet → IP → TCP/UDP → HTTP, DNS…). Sau bài lab này, học viên tự bắt gói, lọc đúng gói cần xem, đọc được nội dung giao thức và nhận ra dấu hiệu tấn công.</p>
+<p><b>Mục tiêu Lab 7:</b></p>
+<ul>
+  <li>Cài đặt và làm quen giao diện Wireshark</li>
+  <li>Bắt gói tin trên card mạng thật, lưu file <code>.pcapng</code></li>
+  <li>Dùng bộ lọc để tách gói ARP, ICMP, DNS, HTTP, TCP</li>
+  <li>Phân tích bắt tay 3 bước TCP và thấy mật khẩu truyền dạng rõ (HTTP/FTP/Telnet)</li>
+  <li>Nhận diện quét cổng, giả mạo ARP, dò mật khẩu — dùng cho phần Blue Team khi diễn tập ATTT</li>
+</ul>
+<div class="note red"><b>Lưu ý pháp lý:</b> chỉ bắt gói trên mạng mình quản lý hoặc được cho phép bằng văn bản. Nghe lén mạng của người khác là vi phạm pháp luật.</div>
+<div class="note"><b>Ghi chú nguồn:</b> tài liệu gốc trên Studocu yêu cầu tài khoản Premium nên không đọc được. Hướng dẫn này soạn theo nội dung chuẩn của bài lab phân tích gói tin.</div>
+</section>
+
+<!-- 2 -->
+<section class="card" id="s2">
+<h2>2. Cài đặt</h2>
+<p>Tải bản mới nhất tại <a href="https://www.wireshark.org/download.html" target="_blank" rel="noopener">wireshark.org/download</a> — chỉ tải từ trang chính thức.</p>
+<p><b>Windows</b></p>
+<ol>
+  <li>Chạy file <code>Wireshark-x.x.x-x64.exe</code> bằng quyền Administrator.</li>
+  <li>Bấm Next, giữ các thành phần mặc định (Wireshark, TShark, Plugins).</li>
+  <li>Đến bước <b>Packet Capture</b>: tích cài <b>Npcap</b> — thiếu Npcap thì không bắt được gói.</li>
+  <li>Trong cửa sổ Npcap, tích thêm <i>Support raw 802.11 traffic</i> nếu cần bắt Wi-Fi.</li>
+  <li>Finish, khởi động lại máy nếu được yêu cầu.</li>
+</ol>
+<p><b>Linux (Ubuntu/Kali)</b></p>
+<pre><code>sudo apt update
+sudo apt install wireshark -y
+sudo usermod -aG wireshark $USER   # cho phép user thường bắt gói
+# đăng xuất rồi đăng nhập lại</code></pre>
+<p>Khi cài hỏi <i>Should non-superusers be able to capture packets?</i> → chọn <b>Yes</b>.</p>
+<p><b>Kiểm tra:</b> mở Wireshark, màn hình chào hiện danh sách card mạng (Ethernet, Wi-Fi…) kèm đường sóng nhấp nhô là đã cài đúng. Không thấy card nào → cài lại Npcap hoặc chạy bằng quyền Admin.</p>
+</section>
+
+<!-- 3 -->
+<section class="card" id="s3">
+<h2>3. Giao diện Wireshark</h2>
+<p>Màn hình làm việc chia 3 khung từ trên xuống: danh sách gói → chi tiết gói → dữ liệu thô. Click một gói ở khung 1, hai khung dưới hiện nội dung của gói đó.</p>
+<table>
+<tr><th>Vùng</th><th>Vị trí</th><th>Hiển thị gì</th><th>Dùng để</th></tr>
+<tr><td>Thanh công cụ</td><td>Trên cùng</td><td>Nút vây cá mập xanh (Start), ô vuông đỏ (Stop), mũi tên xanh lá (Restart)</td><td>Bắt / dừng / bắt lại</td></tr>
+<tr><td>Thanh lọc (Display filter)</td><td>Dưới thanh công cụ</td><td>Ô nhập biểu thức lọc; xanh lá = đúng cú pháp, đỏ = sai</td><td>Lọc gói cần xem</td></tr>
+<tr><td>Khung 1 – Packet List</td><td>Giữa trên</td><td>No., Time, Source, Destination, Protocol, Length, Info</td><td>Chọn gói</td></tr>
+<tr><td>Khung 2 – Packet Details</td><td>Giữa dưới</td><td>Cây phân tầng: Frame → Ethernet II → IP → TCP/UDP → Ứng dụng</td><td>Đọc từng trường</td></tr>
+<tr><td>Khung 3 – Packet Bytes</td><td>Dưới cùng</td><td>Dữ liệu dạng hex + ASCII</td><td>Xem nội dung thô, mật khẩu rõ</td></tr>
+<tr><td>Thanh trạng thái</td><td>Đáy</td><td>Tổng số gói, số gói đang hiển thị</td><td>Biết bộ lọc giữ lại bao nhiêu</td></tr>
+</table>
+
+<figure>
+<svg viewBox="0 0 760 596" role="img" aria-label="Màn hình Wireshark gồm 6 vùng" font-size="11.5">
+<text x="24" y="30" font-size="15" class="b">Màn hình Wireshark gồm 6 vùng, đọc từ trên xuống dưới</text>
+<rect x="24" y="48" width="712" height="440" rx="8" class="box"/>
+<path d="M24 72V56a8 8 0 0 1 8-8H728a8 8 0 0 1 8 8V72Z" class="tintf"/>
+<circle cx="40" cy="60" r="4" style="fill:var(--bad)"/><circle cx="54" cy="60" r="4" style="fill:var(--warn)"/><circle cx="68" cy="60" r="4" style="fill:var(--good)"/>
+<text x="380" y="64" text-anchor="middle" class="q">Lab7_HoTen.pcapng — Wireshark</text>
+<line x1="24" y1="72" x2="736" y2="72" class="gridl"/>
+<text x="36" y="88" word-spacing="10">File Edit View Go Capture Analyze Statistics Telephony Wireless Tools Help</text>
+<path d="M36 116Q42 98 56 96Q51 106 58 116Z" style="fill:var(--c1)"/><text x="62" y="111" font-size="10.5" class="q">Start</text>
+<rect x="100" y="100" width="14" height="14" rx="2" style="fill:var(--bad)"/><text x="120" y="111" font-size="10.5" class="q">Stop</text>
+<circle cx="160" cy="107" r="6" style="fill:none;stroke:var(--good);stroke-width:2"/><text x="172" y="111" font-size="10.5" class="q">Restart</text>
+<circle cx="712" cy="106" r="9" class="ring"/><text x="712" y="110" text-anchor="middle" class="b">1</text>
+<rect x="32" y="124" width="696" height="22" rx="4" style="fill:var(--good);fill-opacity:.14;stroke:var(--good)"/>
+<text x="42" y="139" class="m">tcp.stream eq 0</text>
+<circle cx="712" cy="135" r="9" class="ring"/><text x="712" y="139" text-anchor="middle" class="b">2</text>
+<rect x="28" y="152" width="704" height="116" class="gridl"/>
+<rect x="29" y="153" width="702" height="18" class="tintf"/>
+<rect x="29" y="173" width="702" height="18" style="fill:var(--c5);fill-opacity:.12"/>
+<rect x="29" y="191" width="702" height="18" style="fill:var(--c5);fill-opacity:.12"/>
+<rect x="29" y="209" width="702" height="18" style="fill:var(--c5);fill-opacity:.12"/>
+<rect x="29" y="227" width="702" height="18" style="fill:var(--c1);fill-opacity:.28;stroke:var(--c1);stroke-width:1.25"/>
+<rect x="29" y="245" width="702" height="18" style="fill:var(--c2);fill-opacity:.16"/>
+<g class="b"><text x="36" y="166">No.</text><text x="60" y="166">Time</text><text x="128" y="166">Source</text><text x="228" y="166">Destination</text><text x="324" y="166">Protocol</text><text x="384" y="166">Length</text><text x="436" y="166">Info</text></g>
+<circle cx="712" cy="162" r="9" class="ring"/><text x="712" y="166" text-anchor="middle" class="b">3</text>
+<text x="36" y="186">1</text><text x="60" y="186">0.000000</text><text x="128" y="186">192.168.1.5</text><text x="228" y="186">203.0.113.10</text><text x="324" y="186">TCP</text><text x="384" y="186">66</text><text x="436" y="186">52344 → 80 [SYN] Seq=0 Win=64240</text>
+<text x="36" y="204">2</text><text x="60" y="204">0.182311</text><text x="128" y="204">203.0.113.10</text><text x="228" y="204">192.168.1.5</text><text x="324" y="204">TCP</text><text x="384" y="204">66</text><text x="436" y="204">80 → 52344 [SYN, ACK] Seq=0 Ack=1</text>
+<text x="36" y="222">3</text><text x="60" y="222">0.182402</text><text x="128" y="222">192.168.1.5</text><text x="228" y="222">203.0.113.10</text><text x="324" y="222">TCP</text><text x="384" y="222">54</text><text x="436" y="222">52344 → 80 [ACK] Seq=1 Ack=1</text>
+<g class="b"><text x="36" y="240">4</text><text x="60" y="240">0.183120</text><text x="128" y="240">192.168.1.5</text><text x="228" y="240">203.0.113.10</text><text x="324" y="240">HTTP</text><text x="384" y="240">612</text><text x="436" y="240">POST /userinfo.php HTTP/1.1</text></g>
+<text x="36" y="258">5</text><text x="60" y="258">0.371044</text><text x="128" y="258">203.0.113.10</text><text x="228" y="258">192.168.1.5</text><text x="324" y="258">HTTP</text><text x="384" y="258">1204</text><text x="436" y="258">HTTP/1.1 302 Found</text>
+<rect x="28" y="274" width="704" height="138" class="gridl"/>
+<rect x="56" y="376" width="260" height="34" rx="3" style="fill:var(--warn);fill-opacity:.25"/>
+<text x="40" y="292">▸ Frame 4: 612 bytes on wire (4896 bits), 612 bytes captured</text>
+<text x="40" y="308">▸ Ethernet II, Src: aa:bb:cc:11:22:33, Dst: 00:1a:2b:3c:4d:5e</text>
+<text x="40" y="324">▸ Internet Protocol Version 4, Src: 192.168.1.5, Dst: 203.0.113.10</text>
+<text x="40" y="340">▸ Transmission Control Protocol, Src Port: 52344, Dst Port: 80, Seq: 1, Ack: 1</text>
+<text x="40" y="356">▸ Hypertext Transfer Protocol</text>
+<text x="40" y="372">▾ HTML Form URL Encoded: application/x-www-form-urlencoded</text>
+<text x="64" y="389" class="b">Form item: "uname" = "test"</text>
+<text x="64" y="405" class="b">Form item: "pass" = "test"</text>
+<circle cx="712" cy="292" r="9" class="ring"/><text x="712" y="296" text-anchor="middle" class="b">4</text>
+<rect x="28" y="418" width="704" height="44" class="gridl"/>
+<rect x="416" y="424" width="124" height="34" rx="3" style="fill:var(--warn);fill-opacity:.25"/>
+<text x="40" y="436" class="m" xml:space="preserve">0250  75 6e 61 6d 65 3d 74 65 73 74 26 70 61 73 73 3d</text>
+<text x="420" y="436" class="m">uname=test&amp;pass=</text>
+<text x="40" y="452" class="m" xml:space="preserve">0260  74 65 73 74</text>
+<text x="420" y="452" class="m">test</text>
+<circle cx="712" cy="440" r="9" class="ring"/><text x="712" y="444" text-anchor="middle" class="b">5</text>
+<line x1="24" y1="466" x2="736" y2="466" class="gridl"/>
+<text x="36" y="481" class="q">Packets: 128 · Displayed: 5 (3.9%) · Profile: Default</text>
+<circle cx="712" cy="477" r="9" class="ring"/><text x="712" y="481" text-anchor="middle" class="b">6</text>
+<circle cx="34" cy="516" r="9" class="ring"/><text x="34" y="520" text-anchor="middle" class="b">1</text><text x="52" y="520">Menu + thanh công cụ: Start / Stop / Restart</text>
+<circle cx="34" cy="542" r="9" class="ring"/><text x="34" y="546" text-anchor="middle" class="b">2</text><text x="52" y="546">Display filter: nền xanh = đúng cú pháp</text>
+<circle cx="34" cy="568" r="9" class="ring"/><text x="34" y="572" text-anchor="middle" class="b">3</text><text x="52" y="572">Packet List: mỗi dòng là một gói tin</text>
+<circle cx="402" cy="516" r="9" class="ring"/><text x="402" y="520" text-anchor="middle" class="b">4</text><text x="420" y="520">Packet Details: cây phân tầng, bấm ▸ để mở</text>
+<circle cx="402" cy="542" r="9" class="ring"/><text x="402" y="546" text-anchor="middle" class="b">5</text><text x="420" y="546">Packet Bytes: hex + ASCII, thấy dữ liệu thô</text>
+<circle cx="402" cy="568" r="9" class="ring"/><text x="402" y="572" text-anchor="middle" class="b">6</text><text x="420" y="572">Thanh trạng thái: tổng gói / gói hiển thị</text>
+</svg>
+<figcaption>Hình 1 – Giao diện Wireshark · 6 vùng chính (hình minh họa)</figcaption>
+</figure>
+<p>Gói số 4 (POST) đang được chọn: khung 4 và khung 5 đều lộ <code>uname=test</code>, <code>pass=test</code> (nền vàng) vì HTTP không mã hóa. IP 203.0.113.10 và các MAC là giá trị minh họa.</p>
+<p><b>Menu hay dùng:</b> <i>Capture → Options</i> (chọn card, capture filter) · <i>Analyze → Follow → TCP Stream</i> · <i>Statistics</i> (Conversations, Protocol Hierarchy, I/O Graph) · <i>File → Export Objects</i>.</p>
+<p><b>Màu mặc định:</b> tím nhạt = TCP, xanh nhạt = UDP/DNS, xanh lá = HTTP, đen chữ đỏ = lỗi TCP (retransmission, RST). Xem/sửa tại <i>View → Coloring Rules</i>.</p>
+<p><b>Mẹo:</b> chuột phải một trường ở khung 2 → <i>Apply as Filter → Selected</i> để tạo bộ lọc tự động, không cần nhớ cú pháp.</p>
+</section>
+
+<!-- 4 -->
+<section class="card" id="s4">
+<h2>4. Bắt gói tin</h2>
+<p>Chọn đúng card mạng đang có lưu lượng (đường sóng nhấp nhô nhiều nhất), bắt 1–2 phút trong lúc tạo lưu lượng cần phân tích, rồi dừng và lưu file.</p>
+<ol>
+  <li>Mở Wireshark → màn hình chào, double-click card đang dùng (VD: <i>Wi-Fi</i> hoặc <i>Ethernet</i>).</li>
+  <li>Muốn giới hạn ngay lúc bắt: <i>Capture → Options</i>, ô <b>Capture filter</b> nhập bộ lọc (bảng dưới) rồi Start.</li>
+  <li>Trong lúc bắt, tạo lưu lượng: mở CMD gõ <code class="copy">ping 8.8.8.8</code>, <code class="copy">nslookup google.com</code>, mở trình duyệt vào một trang <code>http://</code> (VD: <code class="copy">http://testphp.vulnweb.com</code>).</li>
+  <li>Bấm nút ô vuông đỏ (Stop) hoặc <span class="kbd">Ctrl+E</span>.</li>
+  <li><i>File → Save As</i> → đặt tên <code>Lab7_HoTen_NgayThang.pcapng</code>.</li>
+</ol>
+<p><b>Capture filter (cú pháp BPF — nhập TRƯỚC khi bắt, khác Display filter):</b></p>
+<table>
+<tr><th>Mục đích</th><th>Capture filter</th></tr>
+<tr><td>Chỉ bắt một máy</td><td><code class="copy">host 192.168.1.10</code></td></tr>
+<tr><td>Chỉ bắt một dải mạng</td><td><code class="copy">net 192.168.1.0/24</code></td></tr>
+<tr><td>Chỉ bắt web</td><td><code class="copy">port 80 or port 443</code></td></tr>
+<tr><td>Chỉ bắt DNS</td><td><code class="copy">udp port 53</code></td></tr>
+<tr><td>Bỏ lưu lượng của chính máy mình</td><td><code class="copy">not host 192.168.1.5</code></td></tr>
+<tr><td>Chỉ bắt ARP</td><td><code class="copy">arp</code></td></tr>
+</table>
+<p><b>Biết IP máy mình:</b> Windows gõ <code class="copy">ipconfig</code>, Linux gõ <code class="copy">ip a</code>.</p>
+<p><b>Lệnh dòng (TShark) khi cần bắt tự động:</b></p>
+<pre><code>tshark -D                                   # liệt kê card
+tshark -i 1 -a duration:120 -w lab7.pcapng  # bắt card số 1 trong 120 giây</code></pre>
+</section>
+
+<!-- 5 -->
+<section class="card" id="s5">
+<h2>5. Display filter – bộ lọc hiển thị</h2>
+<p>Display filter lọc trên dữ liệu đã bắt, gõ vào thanh lọc rồi Enter; xóa trắng ô lọc để hiện lại toàn bộ. Cú pháp: <code>giao_thức.trường toán_tử giá_trị</code>.</p>
+<p><b>Toán tử:</b> <code>==</code> bằng · <code>!=</code> khác · <code>&gt;</code> <code>&lt;</code> lớn/nhỏ hơn · <code>&amp;&amp;</code> và · <code>||</code> hoặc · <code>!</code> phủ định · <code>contains</code> chứa chuỗi.</p>
+<table>
+<tr><th>Mục đích</th><th>Display filter (bấm để sao chép)</th></tr>
+<tr><td>Lọc theo giao thức</td><td><code class="copy">arp</code> · <code class="copy">icmp</code> · <code class="copy">dns</code> · <code class="copy">http</code> · <code class="copy">tcp</code> · <code class="copy">udp</code> · <code class="copy">tls</code></td></tr>
+<tr><td>Gói đi/đến một IP</td><td><code class="copy">ip.addr == 192.168.1.10</code></td></tr>
+<tr><td>Chỉ gói từ một IP gửi đi</td><td><code class="copy">ip.src == 192.168.1.10</code></td></tr>
+<tr><td>Chỉ gói gửi đến một IP</td><td><code class="copy">ip.dst == 8.8.8.8</code></td></tr>
+<tr><td>Theo cổng</td><td><code class="copy">tcp.port == 80</code> · <code class="copy">udp.port == 53</code></td></tr>
+<tr><td>HTTP gửi form (đăng nhập)</td><td><code class="copy">http.request.method == "POST"</code></td></tr>
+<tr><td>Tìm tên miền DNS</td><td><code class="copy">dns.qry.name contains "google"</code></td></tr>
+<tr><td>Gói chứa chữ bất kỳ</td><td><code class="copy">frame contains "password"</code></td></tr>
+<tr><td>Gói SYN (mở kết nối)</td><td><code class="copy">tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
+<tr><td>Gói reset kết nối</td><td><code class="copy">tcp.flags.reset == 1</code></td></tr>
+<tr><td>Lỗi / truyền lại TCP</td><td><code class="copy">tcp.analysis.flags</code></td></tr>
+<tr><td>HTTP trả lỗi</td><td><code class="copy">http.response.code &gt;= 400</code></td></tr>
+<tr><td>Bỏ ARP và DNS cho gọn</td><td><code class="copy">!(arp || dns)</code></td></tr>
+<tr><td>Kết hợp</td><td><code class="copy">ip.addr == 192.168.1.10 &amp;&amp; http</code></td></tr>
+</table>
+<div class="note"><b>Lỗi hay gặp:</b> dùng cú pháp capture (<code>host 1.2.3.4</code>) trong ô display filter → ô báo đỏ. Đúng phải là <code>ip.addr == 1.2.3.4</code>.</div>
+<p><b>Lưu bộ lọc hay dùng:</b> bấm biểu tượng dải ru-băng bên trái ô lọc → <i>Save this filter</i>, hoặc bấm dấu <b>+</b> bên phải để tạo nút lọc nhanh.</p>
+</section>
+
+<!-- 6 -->
+<section class="card" id="s6">
+<h2>6. Các bài thực hành Lab 7</h2>
+<p>Mỗi bài gồm: thao tác tạo lưu lượng → bộ lọc → trường cần đọc → câu hỏi ghi vào báo cáo. Làm lần lượt từ Bài 1 đến Bài 6.</p>
+
+<h3 id="b1">Bài 1 – ARP: tìm địa chỉ MAC</h3>
+<ol>
+  <li>CMD (Admin): <code class="copy">arp -d *</code> để xóa bảng ARP, rồi <code>ping &lt;IP gateway&gt;</code> (VD <code class="copy">ping 192.168.1.1</code>).</li>
+  <li>Lọc: <code class="copy">arp</code>.</li>
+  <li>Đọc cặp gói: <b>ARP Request</b> (“Who has 192.168.1.1? Tell 192.168.1.5”, gửi broadcast <code>ff:ff:ff:ff:ff:ff</code>) và <b>ARP Reply</b> (“192.168.1.1 is at aa:bb:cc…”).</li>
+  <li>Mở khung 2 → <i>Address Resolution Protocol</i>: xem <code>Opcode</code> (1 = request, 2 = reply), <code>Sender MAC</code>, <code>Target MAC</code>.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 760 430" role="img" aria-label="ARP: máy A hỏi cả mạng, chỉ gateway trả lời" font-size="13">
+<defs>
+<marker id="arpReq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c1)"/></marker>
+<marker id="arpRep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c2)"/></marker>
+</defs>
+<text x="24" y="30" font-size="15" class="b">ARP: máy A hỏi cả mạng, chỉ gateway trả lời</text>
+<rect x="24" y="48" width="216" height="56" rx="8" class="box"/><text x="132" y="72" text-anchor="middle" class="b">Máy A (máy của bạn)</text><text x="132" y="92" text-anchor="middle" font-size="11.5" class="q">192.168.1.5 · aa:bb:cc:11:22:33</text>
+<rect x="272" y="48" width="216" height="56" rx="8" class="box"/><text x="380" y="72" text-anchor="middle" class="b">Máy B (máy khác)</text><text x="380" y="92" text-anchor="middle" font-size="11.5" class="q">192.168.1.20</text>
+<rect x="520" y="48" width="216" height="56" rx="8" class="box"/><text x="628" y="72" text-anchor="middle" class="b">Gateway / Router</text><text x="628" y="92" text-anchor="middle" font-size="11.5" class="q">192.168.1.1 · 00:1a:2b:3c:4d:5e</text>
+<path d="M132 104V268" class="life"/><path d="M628 104V256" class="life"/><path d="M380 104V112M380 148V168M380 190V198M380 232V256" class="life"/>
+<text x="380" y="126" text-anchor="middle" class="b">① ARP Request — broadcast tới ff:ff:ff:ff:ff:ff</text>
+<text x="380" y="142" text-anchor="middle" font-size="11.5" class="q">“Who has 192.168.1.1? Tell 192.168.1.5” — mọi máy đều nhận</text>
+<path d="M132 158H374" style="fill:none;stroke:var(--c1);stroke-width:1.5" marker-end="url(#arpReq)"/>
+<path d="M380 158H622" style="fill:none;stroke:var(--c1);stroke-width:1.5" marker-end="url(#arpReq)"/>
+<text x="380" y="184" text-anchor="middle" font-size="11.5" class="q">✕ Không phải IP của mình → bỏ qua</text>
+<text x="380" y="210" text-anchor="middle" class="b">② ARP Reply — unicast, chỉ gửi về máy A</text>
+<text x="380" y="226" text-anchor="middle" font-size="11.5" class="q">“192.168.1.1 is at 00:1a:2b:3c:4d:5e”</text>
+<path d="M628 242H138" style="fill:none;stroke:var(--c2);stroke-width:1.5" marker-end="url(#arpRep)"/>
+<rect x="24" y="268" width="480" height="32" rx="8" style="fill:var(--c1);fill-opacity:.1;stroke:var(--c1);stroke-width:1.25"/>
+<text x="36" y="288" font-size="11.5">③ Máy A lưu cặp IP ↔ MAC vào bảng ARP (xem bằng arp -a), rồi mới gửi ping</text>
+<text x="24" y="334" class="b">④ Wireshark hiển thị 2 gói (bộ lọc: arp)</text>
+<rect x="24" y="346" width="712" height="62" class="gridl"/>
+<rect x="25" y="347" width="710" height="20" class="tintf"/>
+<rect x="25" y="368" width="710" height="18" style="fill:var(--c3);fill-opacity:.14"/>
+<rect x="25" y="387" width="710" height="18" style="fill:var(--c3);fill-opacity:.14"/>
+<g font-size="11.5"><g class="b"><text x="36" y="361">No.</text><text x="64" y="361">Source</text><text x="196" y="361">Destination</text><text x="328" y="361">Protocol</text><text x="392" y="361">Info</text></g>
+<text x="36" y="381">1</text><text x="64" y="381">aa:bb:cc:11:22:33</text><text x="196" y="381">Broadcast</text><text x="328" y="381">ARP</text><text x="392" y="381">Who has 192.168.1.1? Tell 192.168.1.5</text>
+<text x="36" y="400">2</text><text x="64" y="400">00:1a:2b:3c:4d:5e</text><text x="196" y="400">aa:bb:cc:11:22:33</text><text x="328" y="400">ARP</text><text x="392" y="400">192.168.1.1 is at 00:1a:2b:3c:4d:5e</text></g>
+</svg>
+<figcaption>Hình 2 – ARP Request / Reply · luồng gói và cách Wireshark hiển thị</figcaption>
+</figure>
+<p>Request đi broadcast nên máy B cũng nhận nhưng bỏ qua; reply chỉ đi thẳng về máy A.</p>
+<div class="q-ask"><b>Câu hỏi:</b> MAC của gateway là gì? Vì sao request gửi broadcast còn reply gửi unicast?</div>
+
+<h3 id="b2">Bài 2 – ICMP: phân tích lệnh ping</h3>
+<ol>
+  <li><code class="copy">ping 8.8.8.8 -n 4</code> (Linux: <code class="copy">ping -c 4 8.8.8.8</code>).</li>
+  <li>Lọc: <code class="copy">icmp</code>. Thấy 4 cặp <i>Echo (ping) request</i> / <i>Echo (ping) reply</i>.</li>
+  <li>Đọc: <code>Type</code> (8 = request, 0 = reply), <code>Identifier</code>, <code>Sequence number</code>, <code>TTL</code> trong tầng IP.</li>
+  <li>Thêm: <code class="copy">tracert 8.8.8.8</code> rồi lọc <code class="copy">icmp.type == 11</code> → gói <i>Time-to-live exceeded</i> từ từng router trên đường đi.</li>
+</ol>
+<div class="q-ask"><b>Câu hỏi:</b> thời gian phản hồi (cột Time chênh lệch request–reply) bao nhiêu ms? TTL của reply là bao nhiêu?</div>
+
+<h3 id="b3">Bài 3 – DNS: phân giải tên miền</h3>
+<ol>
+  <li><code class="copy">ipconfig /flushdns</code> rồi <code class="copy">nslookup vnexpress.net</code>.</li>
+  <li>Lọc: <code class="copy">dns</code>.</li>
+  <li>Gói <i>Standard query</i> (máy mình → DNS server, UDP cổng 53) và <i>Standard query response</i> chứa bản ghi <code>A</code> (IPv4) hoặc <code>AAAA</code> (IPv6).</li>
+  <li>Mở <i>Domain Name System → Answers</i> để xem IP trả về và <code>TTL</code>.</li>
+</ol>
+<div class="q-ask"><b>Câu hỏi:</b> DNS server máy đang dùng là IP nào? Tên miền trả về mấy IP? Transaction ID của query và response có trùng nhau không?</div>
+
+<h3 id="b4">Bài 4 – TCP: bắt tay 3 bước và đóng kết nối</h3>
+<ol>
+  <li>Mở trình duyệt vào <code class="copy">http://testphp.vulnweb.com</code>.</li>
+  <li>Lọc: <code class="copy">tcp.port == 80</code>. Ba gói đầu tiên của một kết nối:</li>
+</ol>
+<table>
+<tr><th>Bước</th><th>Chiều</th><th>Cờ (Flags)</th><th>Seq / Ack (tương đối)</th></tr>
+<tr><td>1</td><td>Client → Server</td><td><code>SYN</code></td><td>Seq = 0</td></tr>
+<tr><td>2</td><td>Server → Client</td><td><code>SYN, ACK</code></td><td>Seq = 0, Ack = 1</td></tr>
+<tr><td>3</td><td>Client → Server</td><td><code>ACK</code></td><td>Seq = 1, Ack = 1</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 524" role="img" aria-label="Vòng đời kết nối TCP" font-size="13">
+<defs>
+<marker id="tcpO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c1)"/></marker>
+<marker id="tcpD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c2)"/></marker>
+<marker id="tcpC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warn)"/></marker>
+</defs>
+<text x="24" y="30" font-size="15" class="b">TCP: 3 gói để mở kết nối, dữ liệu đi giữa, 3 gói để đóng</text>
+<rect x="80" y="48" width="240" height="56" rx="8" class="box"/><text x="200" y="72" text-anchor="middle" class="b">Client (máy bạn)</text><text x="200" y="92" text-anchor="middle" font-size="11.5" class="q">192.168.1.5 : 52344</text>
+<rect x="440" y="48" width="240" height="56" rx="8" class="box"/><text x="560" y="72" text-anchor="middle" class="b">Server web</text><text x="560" y="92" text-anchor="middle" font-size="11.5" class="q">203.0.113.10 : 80</text>
+<rect x="24" y="112" width="712" height="128" rx="8" class="tintf"/><rect x="24" y="248" width="712" height="88" rx="8" class="tintf"/><rect x="24" y="344" width="712" height="128" rx="8" class="tintf"/>
+<text x="36" y="134" class="b">Bắt tay 3 bước</text><text x="36" y="270" class="b">Truyền dữ liệu</text><text x="36" y="366" class="b">Đóng kết nối</text>
+<path d="M200 104V472" class="life2"/><path d="M560 104V472" class="life2"/>
+<g style="fill:none;stroke-width:1.5">
+<path d="M200 148H556" style="stroke:var(--c1)" marker-end="url(#tcpO)"/>
+<path d="M560 188H204" style="stroke:var(--c1)" marker-end="url(#tcpO)"/>
+<path d="M200 228H556" style="stroke:var(--c1)" marker-end="url(#tcpO)"/>
+<path d="M200 288H556" style="stroke:var(--c2)" marker-end="url(#tcpD)"/>
+<path d="M560 324H204" style="stroke:var(--c2)" marker-end="url(#tcpD)"/>
+<path d="M200 384H556" style="stroke:var(--warn)" marker-end="url(#tcpC)"/>
+<path d="M560 420H204" style="stroke:var(--warn)" marker-end="url(#tcpC)"/>
+<path d="M200 456H556" style="stroke:var(--warn)" marker-end="url(#tcpC)"/>
+</g>
+<g text-anchor="middle" class="b">
+<text x="380" y="140">[SYN] Seq=0</text><text x="380" y="180">[SYN, ACK] Seq=0 Ack=1</text><text x="380" y="220">[ACK] Seq=1 Ack=1</text>
+<text x="380" y="280">[PSH, ACK] HTTP POST /userinfo.php</text><text x="380" y="316">HTTP/1.1 302 Found</text>
+<text x="380" y="376">[FIN, ACK]</text><text x="380" y="412">[FIN, ACK]</text><text x="380" y="448">[ACK]</text>
+</g>
+<g font-size="11.5" class="q">
+<text x="576" y="152" class="q">B1: xin mở kết nối</text><text x="576" y="192" class="q">B2: đồng ý + xác nhận</text><text x="576" y="232" class="q">B3: kết nối đã mở</text>
+<text x="576" y="292" class="q">gửi form đăng nhập</text><text x="576" y="328" class="q">trả kết quả</text>
+<text x="576" y="388" class="q">client xin đóng</text><text x="576" y="424" class="q">server đồng ý, cũng đóng</text><text x="576" y="460" class="q">kết nối đóng hẳn</text>
+</g>
+<text x="24" y="500" font-size="11.5" class="q">Quy tắc: Ack của bên nhận = Seq của bên gửi + 1. Gói SYN và FIN mỗi gói “tốn” 1 số thứ tự.</text>
+</svg>
+<figcaption>Hình 3 – Vòng đời một kết nối TCP · mở, truyền, đóng</figcaption>
+</figure>
+<p>Trong Wireshark, <i>Statistics → Flow Graph</i> vẽ đúng dạng sơ đồ này từ file bắt được.</p>
+<ol start="3">
+  <li>Đóng kết nối: tìm các gói <code>FIN, ACK</code> → <code>ACK</code> (lọc <code class="copy">tcp.flags.fin == 1</code>). Gói <code>RST</code> là ngắt đột ngột.</li>
+  <li>Xem biểu đồ: <i>Statistics → Flow Graph</i>, tích <i>Limit to display filter</i>.</li>
+</ol>
+<div class="q-ask"><b>Câu hỏi:</b> cổng nguồn của client là bao nhiêu? Window size ban đầu? Vì sao Ack phía server = Seq client + 1?</div>
+
+<h3 id="b5">Bài 5 – HTTP: xem yêu cầu và bắt mật khẩu đăng nhập</h3>
+<ol>
+  <li>Vào <code class="copy">http://testphp.vulnweb.com/login.php</code> (trang thử nghiệm hợp pháp của Acunetix), đăng nhập <code>test</code> / <code>test</code>.</li>
+  <li>Lọc: <code class="copy">http.request.method == "POST"</code>.</li>
+  <li>Mở gói POST → <i>HTML Form URL Encoded</i>: thấy rõ <code>uname = test</code>, <code>pass = test</code>.</li>
+  <li>Lọc <code class="copy">http</code> để xem cả GET, mã trả về <code>200 OK</code>, <code>302 Found</code>, <code>404 Not Found</code>; mở <i>Hypertext Transfer Protocol</i> để đọc <code>Host</code>, <code>User-Agent</code>, <code>Cookie</code>.</li>
+  <li>So sánh: vào một trang <code>https://</code>, lọc <code class="copy">tls</code> → chỉ thấy <i>Application Data</i> đã mã hóa, không đọc được mật khẩu.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 760 352" role="img" aria-label="HTTP lộ mật khẩu, HTTPS thì không" font-size="13">
+<text x="24" y="30" font-size="15" class="b">Cùng một lần đăng nhập: HTTP lộ mật khẩu, HTTPS thì không</text>
+<rect x="24" y="46" width="344" height="26" rx="6" style="fill:var(--bad);fill-opacity:.14;stroke:var(--bad)"/>
+<text x="196" y="64" text-anchor="middle" class="b">HTTP · cổng 80 · KHÔNG mã hóa</text>
+<rect x="24" y="80" width="344" height="220" rx="6" class="gridl"/><rect x="25" y="81" width="342" height="24" class="tintf"/>
+<text x="36" y="97" font-size="11.5" class="q">Follow TCP Stream (tcp.stream eq 0)</text>
+<rect x="28" y="112" width="3" height="146" style="fill:var(--c2)"/><rect x="28" y="268" width="3" height="18" style="fill:var(--c1)"/>
+<rect x="34" y="238" width="170" height="20" rx="3" style="fill:var(--warn);fill-opacity:.3"/>
+<g font-size="11" class="m">
+<text x="40" y="124" class="m">POST /userinfo.php HTTP/1.1</text>
+<text x="40" y="142" class="m">Host: testphp.vulnweb.com</text>
+<text x="40" y="160" class="m">User-Agent: Mozilla/5.0 ...</text>
+<text x="40" y="178" class="m">Content-Type: application/</text>
+<text x="64" y="196" class="m">x-www-form-urlencoded</text>
+<text x="40" y="214" class="m">Content-Length: 20</text>
+<text x="40" y="252" class="m" font-weight="700">uname=test&amp;pass=test</text>
+<text x="40" y="282" class="m">HTTP/1.1 302 Found</text>
+</g>
+<text x="24" y="326" font-size="11.5">→ Ai bắt được gói đều đọc được tài khoản, mật khẩu</text>
+<rect x="392" y="46" width="344" height="26" rx="6" style="fill:var(--good);fill-opacity:.14;stroke:var(--good)"/>
+<text x="564" y="64" text-anchor="middle" class="b">HTTPS · cổng 443 · ĐÃ mã hóa</text>
+<rect x="392" y="80" width="344" height="220" rx="6" class="gridl"/><rect x="393" y="81" width="342" height="24" class="tintf"/>
+<text x="404" y="97" font-size="11.5" class="q">Follow TLS Stream (tcp.port == 443)</text>
+<g font-size="11">
+<text x="408" y="124" class="m">TLSv1.3 Client Hello → Server Hello</text>
+<text x="408" y="142" class="m">TLSv1.3 Application Data</text>
+<text x="408" y="170" class="m q">17 03 03 00 3a 8f 3e c1 9b 52</text>
+<text x="408" y="188" class="m q">d0 a4 77 0e 6c 2f 91 b8 4d e3</text>
+<text x="408" y="206" class="m q">05 7a c9 12 f6 88 3b 0d 5e a1</text>
+<text x="408" y="224" class="m q">7c 44 9e 2b 63 f0 1d 8a ...</text>
+</g>
+<text x="408" y="252" font-size="11.5" font-style="italic" class="q">(không có chữ nào đọc được)</text>
+<text x="392" y="326" font-size="11.5">→ Kẻ nghe lén chỉ thấy dữ liệu đã mã hóa</text>
+</svg>
+<figcaption>Hình 4 – HTTP vs HTTPS · cùng một lần đăng nhập nhìn qua Follow Stream</figcaption>
+</figure>
+<p>Vạch màu bên trái khung HTTP: cam = client gửi đi, xanh = server trả về (Wireshark tô đỏ/xanh tương tự). Dãy hex bên HTTPS là minh họa.</p>
+<div class="q-ask"><b>Câu hỏi:</b> kết luận gì về rủi ro của website không dùng HTTPS? (Gợi ý: Wi-Fi khách của resort, trang đăng nhập nội bộ phải bắt buộc HTTPS.)</div>
+
+<h3 id="b6">Bài 6 – FTP / Telnet: giao thức truyền mật khẩu dạng rõ</h3>
+<ol>
+  <li>Trong môi trường lab (máy ảo có dịch vụ FTP/Telnet), đăng nhập bằng tài khoản thử.</li>
+  <li>FTP: lọc <code class="copy">ftp</code> → cột Info hiện <code>USER lab</code> và <code>PASS 123456</code>. Lọc <code class="copy">ftp-data</code> để xem nội dung file truyền.</li>
+  <li>Telnet: lọc <code class="copy">telnet</code>, chuột phải → <i>Follow → TCP Stream</i> → thấy toàn bộ phiên gõ phím, kể cả mật khẩu.</li>
+  <li>So sánh với SSH (<code class="copy">tcp.port == 22</code>): nội dung đã mã hóa.</li>
+</ol>
+<div class="q-ask"><b>Câu hỏi:</b> giao thức an toàn thay thế cho FTP và Telnet là gì? (Đáp án: SFTP/FTPS và SSH.)</div>
+</section>
+
+<!-- 7 -->
+<section class="card" id="s7">
+<h2>7. Công cụ phân tích nâng cao</h2>
+<p>Tám công cụ dưới đây giúp tóm tắt hàng nghìn gói trong vài cú click, nên mở trước khi soi từng gói.</p>
+<table>
+<tr><th>Công cụ</th><th>Đường dẫn</th><th>Cho biết gì</th><th>Dùng khi</th></tr>
+<tr><td>Follow TCP/HTTP Stream</td><td>Chuột phải gói → <i>Follow → TCP Stream</i></td><td>Toàn bộ hội thoại 2 chiều dạng văn bản (đỏ = client, xanh = server)</td><td>Đọc phiên Telnet, HTTP, FTP</td></tr>
+<tr><td>Protocol Hierarchy</td><td><i>Statistics → Protocol Hierarchy</i></td><td>Tỷ lệ % từng giao thức trong file</td><td>Đánh giá tổng quan, phát hiện giao thức lạ</td></tr>
+<tr><td>Conversations</td><td><i>Statistics → Conversations</i> → tab IPv4/TCP</td><td>Cặp máy nói chuyện nhiều nhất, số byte</td><td>Tìm máy ngốn băng thông, máy bị nhiễm</td></tr>
+<tr><td>Endpoints</td><td><i>Statistics → Endpoints</i></td><td>Danh sách IP/MAC xuất hiện</td><td>Kiểm kê thiết bị trong mạng</td></tr>
+<tr><td>I/O Graph</td><td><i>Statistics → I/O Graphs</i></td><td>Lưu lượng theo thời gian</td><td>Phát hiện đỉnh bất thường (DoS)</td></tr>
+<tr><td>Export Objects</td><td><i>File → Export Objects → HTTP</i></td><td>File/ảnh đã tải qua HTTP</td><td>Trích file mã độc, bằng chứng</td></tr>
+<tr><td>Expert Information</td><td><i>Analyze → Expert Information</i></td><td>Lỗi, cảnh báo (retransmission, RST, sai checksum)</td><td>Chẩn đoán mạng chậm</td></tr>
+<tr><td>Resolve Name</td><td><i>View → Name Resolution</i></td><td>Đổi IP thành tên miền</td><td>Đọc báo cáo dễ hiểu hơn</td></tr>
+</table>
+<p><b>Quy trình đề xuất khi nhận một file .pcap lạ:</b></p>
+<ol>
+  <li><i>Protocol Hierarchy</i> → biết trong file có gì.</li>
+  <li><i>Conversations</i> → sắp xếp theo Bytes/Packets, khoanh vùng IP nghi vấn.</li>
+  <li>Lọc theo IP nghi vấn → <i>Follow Stream</i> để đọc nội dung.</li>
+  <li><i>Export Objects</i> → trích file liên quan.</li>
+  <li>Ghi lại số thứ tự gói (cột No.) làm bằng chứng trong báo cáo.</li>
+</ol>
+</section>
+
+<!-- 8 -->
+<section class="card" id="s8">
+<h2>8. Phát hiện tấn công (phần Blue Team)</h2>
+<p>Mỗi kiểu tấn công để lại một dấu vết riêng trong Wireshark; bảng dưới là bộ lọc và dấu hiệu nhận biết để Blue Team dùng ngay khi diễn tập.</p>
+<table>
+<tr><th>Tấn công</th><th>Bộ lọc</th><th>Dấu hiệu nhận biết</th><th>Xử lý đề xuất</th></tr>
+<tr><td>Quét cổng SYN (Nmap <code>-sS</code>)</td><td><code class="copy">tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td><td>Một IP gửi SYN tới hàng trăm cổng khác nhau trong vài giây; nhiều gói <code>RST, ACK</code> trả về</td><td>Chặn IP nguồn trên firewall</td></tr>
+<tr><td>Quét ping (host discovery)</td><td><code class="copy">icmp.type == 8</code> hoặc <code class="copy">arp</code></td><td>Một IP ping/ARP lần lượt cả dải .1 → .254</td><td>Ghi nhận, theo dõi IP đó</td></tr>
+<tr><td>Giả mạo ARP (ARP spoofing / MITM)</td><td><code class="copy">arp.duplicate-address-detected</code> hoặc <code class="copy">arp.opcode == 2</code></td><td>Một IP gateway ứng với 2 MAC khác nhau; nhiều ARP Reply không ai hỏi</td><td>Gán ARP tĩnh cho gateway, bật Dynamic ARP Inspection trên switch</td></tr>
+<tr><td>Dò mật khẩu (brute force) FTP/SSH/web</td><td><code class="copy">ftp.response.code == 530</code> · <code class="copy">http.request.method == "POST"</code> · <code class="copy">tcp.port == 22</code></td><td>Hàng chục lần đăng nhập thất bại liên tiếp từ cùng một IP</td><td>Khóa tài khoản sau N lần sai, chặn IP</td></tr>
+<tr><td>SYN flood (DoS)</td><td><code class="copy">tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code> + <i>I/O Graph</i></td><td>Đồ thị tăng vọt, hàng nghìn SYN không có ACK hoàn tất</td><td>Bật SYN cookies, giới hạn tốc độ</td></tr>
+<tr><td>DNS tunneling / rò rỉ dữ liệu</td><td><code class="copy">dns &amp;&amp; frame.len &gt; 200</code></td><td>Tên miền con dài bất thường, truy vấn liên tục tới một miền lạ</td><td>Chặn miền, rà soát máy nguồn</td></tr>
+<tr><td>Tải file độc</td><td><code class="copy">http.request.uri contains ".exe"</code></td><td>Tải file .exe/.zip từ IP không rõ</td><td><i>Export Objects</i>, quét virus, cách ly máy</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 760 566" role="img" aria-label="Quét cổng SYN" font-size="13">
+<defs><marker id="scanA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker></defs>
+<text x="24" y="30" font-size="15" class="b">Quét cổng SYN: một IP gõ cửa nhiều cổng trong chưa tới 1 mili giây</text>
+<rect x="24" y="112" width="208" height="72" rx="8" style="fill:var(--bad);fill-opacity:.1;stroke:var(--bad);stroke-width:2"/>
+<text x="128" y="136" text-anchor="middle" class="b">Kẻ tấn công (Red Team)</text>
+<text x="128" y="154" text-anchor="middle" font-size="11.5">192.168.1.66</text>
+<text x="128" y="172" text-anchor="middle" font-size="11.5" class="m q">nmap -sS 192.168.1.10</text>
+<g style="fill:none;stroke:var(--bad);stroke-width:1.25">
+<path d="M232 148L466 112" marker-end="url(#scanA)"/><path d="M232 148L466 152" marker-end="url(#scanA)"/><path d="M232 148L466 192" marker-end="url(#scanA)"/>
+<path d="M232 148L466 232" marker-end="url(#scanA)"/><path d="M232 148L466 272" marker-end="url(#scanA)"/><path d="M232 148L466 312" marker-end="url(#scanA)"/>
+</g>
+<text x="248" y="96" font-size="11.5" class="q">gửi [SYN] tới từng cổng</text>
+<rect x="456" y="52" width="280" height="292" rx="8" class="box"/>
+<text x="596" y="78" text-anchor="middle" class="b">Máy mục tiêu 192.168.1.10</text>
+<rect x="472" y="96" width="248" height="32" rx="6" class="box"/><text x="484" y="116" font-size="11.5">21 FTP — đóng → trả RST, ACK</text>
+<rect x="472" y="136" width="248" height="32" rx="6" style="fill:var(--good);fill-opacity:.14;stroke:var(--good);stroke-width:2"/><text x="484" y="156" font-size="11.5" class="b">22 SSH — MỞ → trả SYN, ACK</text>
+<rect x="472" y="176" width="248" height="32" rx="6" class="box"/><text x="484" y="196" font-size="11.5">23 Telnet — đóng → trả RST, ACK</text>
+<rect x="472" y="216" width="248" height="32" rx="6" style="fill:var(--good);fill-opacity:.14;stroke:var(--good);stroke-width:2"/><text x="484" y="236" font-size="11.5" class="b">80 HTTP — MỞ → trả SYN, ACK</text>
+<rect x="472" y="256" width="248" height="32" rx="6" class="box"/><text x="484" y="276" font-size="11.5">443 HTTPS — đóng → trả RST, ACK</text>
+<rect x="472" y="296" width="248" height="32" rx="6" class="box"/><text x="484" y="316" font-size="11.5">3389 RDP — đóng → trả RST, ACK</text>
+<text x="24" y="376" class="b">Wireshark hiển thị (bộ lọc: ip.src == 192.168.1.66 &amp;&amp; tcp.flags.syn == 1)</text>
+<rect x="24" y="388" width="712" height="130" class="gridl"/><rect x="25" y="389" width="710" height="20" class="tintf"/>
+<g style="fill:var(--c5);fill-opacity:.12"><rect x="25" y="411" width="710" height="18"/><rect x="25" y="429" width="710" height="18"/><rect x="25" y="447" width="710" height="18"/><rect x="25" y="465" width="710" height="18"/><rect x="25" y="483" width="710" height="18"/><rect x="25" y="501" width="710" height="16"/></g>
+<g font-size="11.5">
+<g class="b"><text x="36" y="403">No.</text><text x="72" y="403">Time</text><text x="140" y="403">Source</text><text x="248" y="403">Destination</text><text x="356" y="403">Protocol</text><text x="424" y="403">Info</text></g>
+<text x="36" y="424">101</text><text x="72" y="424">3.001204</text><text x="140" y="424">192.168.1.66</text><text x="248" y="424">192.168.1.10</text><text x="356" y="424">TCP</text><text x="424" y="424">51022 → 21 [SYN] Seq=0 Win=1024</text>
+<text x="36" y="442">102</text><text x="72" y="442">3.001237</text><text x="140" y="442">192.168.1.66</text><text x="248" y="442">192.168.1.10</text><text x="356" y="442">TCP</text><text x="424" y="442">51022 → 22 [SYN] Seq=0 Win=1024</text>
+<text x="36" y="460">103</text><text x="72" y="460">3.001259</text><text x="140" y="460">192.168.1.66</text><text x="248" y="460">192.168.1.10</text><text x="356" y="460">TCP</text><text x="424" y="460">51022 → 23 [SYN] Seq=0 Win=1024</text>
+<text x="36" y="478">104</text><text x="72" y="478">3.001281</text><text x="140" y="478">192.168.1.66</text><text x="248" y="478">192.168.1.10</text><text x="356" y="478">TCP</text><text x="424" y="478">51022 → 80 [SYN] Seq=0 Win=1024</text>
+<text x="36" y="496">105</text><text x="72" y="496">3.001302</text><text x="140" y="496">192.168.1.66</text><text x="248" y="496">192.168.1.10</text><text x="356" y="496">TCP</text><text x="424" y="496">51022 → 443 [SYN] Seq=0 Win=1024</text>
+<text x="36" y="514">106</text><text x="72" y="514">3.001326</text><text x="140" y="514">192.168.1.66</text><text x="248" y="514">192.168.1.10</text><text x="356" y="514">TCP</text><text x="424" y="514">51022 → 3389 [SYN] Seq=0 Win=1024</text>
+</g>
+<text x="24" y="546" font-size="11.5">Dấu hiệu: 6 cổng bị gõ trong chưa tới 1 ms, cùng một cổng nguồn, không có gói ACK hoàn tất bắt tay.</text>
+</svg>
+<figcaption>Hình 5 – Nhận diện quét cổng SYN · sơ đồ và dấu vết trong Wireshark</figcaption>
+</figure>
+<p>Cổng trả SYN, ACK là cổng mở — đó là thứ Blue Team cần báo cáo và đóng lại nếu không dùng. IP và cổng trong hình là ví dụ minh họa.</p>
+<p><b>Tự tạo kịch bản cho buổi diễn tập:</b> Red Team chạy <code class="copy">nmap -sS 192.168.x.0/24</code> trên dải mạng lab; Blue Team bắt gói và nộp: IP tấn công, thời điểm bắt đầu, số cổng bị quét, số thứ tự gói làm bằng chứng. Có thể đặt cờ (flag) CTFd là IP hoặc số cổng mở tìm được.</p>
+</section>
+
+<!-- 9 -->
+<section class="card" id="s9">
+<h2>9. Mẫu báo cáo và checklist</h2>
+<p>Mỗi học viên nộp 2 thứ: file <code>Lab7_HoTen.pcapng</code> và bảng kết quả dưới đây (kèm ảnh chụp màn hình từng bài). <b>Các ô nền vàng gõ trực tiếp được</b> — nội dung tự lưu trên trình duyệt này.</p>
+<div class="noprint" style="margin:8px 0">
+  Họ tên: <input id="stName" style="padding:5px 8px;border:1px solid var(--grid);border-radius:6px;background:var(--bg);color:var(--ink)" placeholder="Nhập họ tên">
+  <button id="csvBtn">⬇️ Xuất bảng kết quả (CSV/Excel)</button>
+  <button id="clearBtn">Xóa nội dung đã nhập</button>
+</div>
+<table id="report">
+<tr><th>Bài</th><th>Bộ lọc đã dùng</th><th>Số gói (No.) bằng chứng</th><th>Kết quả / trả lời câu hỏi</th></tr>
+<tr><td>1 – ARP</td><td><code>arp</code></td><td contenteditable></td><td contenteditable>MAC gateway: </td></tr>
+<tr><td>2 – ICMP</td><td><code>icmp</code></td><td contenteditable></td><td contenteditable>RTT: … ms; TTL: </td></tr>
+<tr><td>3 – DNS</td><td><code>dns</code></td><td contenteditable></td><td contenteditable>DNS server: …; IP trả về: </td></tr>
+<tr><td>4 – TCP</td><td><code>tcp.port == 80</code></td><td contenteditable></td><td contenteditable>Cổng client: …; Window: </td></tr>
+<tr><td>5 – HTTP</td><td><code>http.request.method == "POST"</code></td><td contenteditable></td><td contenteditable>Tài khoản/mật khẩu bắt được: </td></tr>
+<tr><td>6 – FTP/Telnet</td><td><code>ftp</code> / <code>telnet</code></td><td contenteditable></td><td contenteditable>Giao thức thay thế: </td></tr>
+<tr><td>8 – Phát hiện tấn công</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td><td contenteditable></td><td contenteditable>IP tấn công: …; số cổng bị quét: </td></tr>
+</table>
+<p><b>Checklist trước khi nộp</b></p>
+<ul class="check" id="checklist">
+  <li><label><input type="checkbox"> Wireshark + Npcap cài xong, thấy được card mạng</label></li>
+  <li><label><input type="checkbox"> Đã bắt và lưu file .pcapng đúng tên</label></li>
+  <li><label><input type="checkbox"> Hoàn thành Bài 1–6, mỗi bài có ảnh chụp khung Packet Details</label></li>
+  <li><label><input type="checkbox"> Ghi đủ số thứ tự gói làm bằng chứng</label></li>
+  <li><label><input type="checkbox"> Trả lời đủ câu hỏi của từng bài</label></li>
+  <li><label><input type="checkbox"> Chỉ bắt gói trên mạng lab được phép; xóa file chứa mật khẩu thật sau khi chấm</label></li>
+</ul>
+<p><b>Phím tắt cần nhớ:</b> <span class="kbd">Ctrl+E</span> bắt/dừng · <span class="kbd">Ctrl+F</span> tìm gói · <span class="kbd">Ctrl+G</span> đến gói số · <span class="kbd">Ctrl+Alt+Shift+T</span> Follow TCP Stream · <span class="kbd">Ctrl+S</span> lưu file.</p>
+<p><b>Nguồn tham khảo:</b> <a href="https://www.wireshark.org/docs/wsug_html_chunked/" target="_blank" rel="noopener">Wireshark User’s Guide</a> · <a href="https://www.wireshark.org/docs/dfref/" target="_blank" rel="noopener">Display Filter Reference</a> · <a href="https://wiki.wireshark.org/SampleCaptures" target="_blank" rel="noopener">File mẫu .pcap để luyện tập</a></p>
+</section>
+
+<!-- 10 -->
+<section class="card quiz" id="s10">
+<h2>10. Tự kiểm tra</h2>
+<p>8 câu trắc nghiệm ôn lại bài. Chọn đáp án rồi bấm <b>Chấm điểm</b>.</p>
+<div id="quiz"></div>
+<button id="gradeBtn" class="noprint">✅ Chấm điểm</button> <button id="resetQuiz" class="noprint">Làm lại</button>
+<p id="score" style="font-weight:600;margin-top:10px"></p>
+</section>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  var store = {get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  var toastEl=document.getElementById('toast'),tt;
+  function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toastEl.classList.remove('show')},1400)}
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('Đã sao chép: '+t)},fallback)}else fallback();
+    function fallback(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Đã sao chép: '+t)}catch(e){toast('Không sao chép được')}a.remove()}
+  }
+  // theme
+  var th=store.get('ws-theme');if(!th&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)th='dark';
+  if(th==='dark')document.documentElement.setAttribute('data-theme','dark');
+  document.getElementById('themeBtn').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');store.set('ws-theme',d?'light':'dark')};
+  // copy
+  document.querySelectorAll('code.copy').forEach(function(c){c.title='Bấm để sao chép';c.onclick=function(){copyText(c.textContent)}});
+  document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='cbtn';b.textContent='Sao chép';b.onclick=function(){copyText(p.querySelector('code').textContent)};p.appendChild(b)});
+  // search
+  var sInput=document.getElementById('search'),cards=document.querySelectorAll('section.card');
+  sInput.oninput=function(){var q=sInput.value.trim().toLowerCase();cards.forEach(function(c){c.classList.toggle('hide',q&&c.textContent.toLowerCase().indexOf(q)<0)})};
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&!document.activeElement.isContentEditable){e.preventDefault();sInput.focus()}});
+  // toc active
+  var links=document.querySelectorAll('nav.toc a');
+  var obs=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+en.target.id)})}})},{rootMargin:'-60px 0px -70% 0px'});
+  document.querySelectorAll('section.card,h3[id]').forEach(function(s){obs.observe(s)});
+  // checklist
+  var boxes=document.querySelectorAll('#checklist input'),saved=JSON.parse(store.get('ws-check')||'[]');
+  function prog(){var n=0,st=[];boxes.forEach(function(b,i){st[i]=b.checked;if(b.checked)n++});store.set('ws-check',JSON.stringify(st));document.getElementById('progTxt').textContent=n+'/'+boxes.length;document.getElementById('progBar').style.width=(n/boxes.length*100)+'%'}
+  boxes.forEach(function(b,i){b.checked=!!saved[i];b.onchange=prog});prog();
+  // report editable
+  var cells=document.querySelectorAll('#report td[contenteditable]'),rs=JSON.parse(store.get('ws-report')||'null');
+  if(rs)cells.forEach(function(c,i){if(rs[i]!=null)c.textContent=rs[i]});
+  var nm=document.getElementById('stName');nm.value=store.get('ws-name')||'';nm.oninput=function(){store.set('ws-name',nm.value)};
+  cells.forEach(function(c){c.oninput=function(){store.set('ws-report',JSON.stringify([].map.call(cells,function(x){return x.textContent})))}});
+  document.getElementById('clearBtn').onclick=function(){if(!confirm('Xóa toàn bộ nội dung đã nhập trong bảng?'))return;store.set('ws-report','null');location.reload()};
+  document.getElementById('csvBtn').onclick=function(){
+    var rows=[['Họ tên',nm.value||''],[]];
+    document.querySelectorAll('#report tr').forEach(function(tr){rows.push([].map.call(tr.children,function(td){return td.textContent.trim()}))});
+    var csv='﻿'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='BaoCao_Lab7_'+(nm.value||'HocVien').replace(/\s+/g,'_')+'.csv';document.body.appendChild(a);a.click();a.remove();
+  };
+  // quiz
+  var Q=[
+    ['Muốn bắt được gói tin trên Windows, cần cài thêm thành phần nào?',['WinRAR','Npcap','Java Runtime','.NET SDK'],1,'Npcap là trình điều khiển cho phép Wireshark bắt gói trên Windows.'],
+    ['Bộ lọc nào là DISPLAY filter đúng cú pháp để xem gói đi/đến 192.168.1.10?',['host 192.168.1.10','ip.addr == 192.168.1.10','src 192.168.1.10','ip = 192.168.1.10'],1,'"host …" là cú pháp capture filter (BPF); display filter dùng ip.addr ==.'],
+    ['ARP Request được gửi tới địa chỉ MAC nào?',['00:00:00:00:00:00','MAC của gateway','ff:ff:ff:ff:ff:ff','MAC của máy gửi'],2,'Request gửi broadcast ff:ff:ff:ff:ff:ff để mọi máy trong mạng đều nhận.'],
+    ['Thứ tự đúng của bắt tay 3 bước TCP là?',['SYN → ACK → FIN','SYN → SYN, ACK → ACK','ACK → SYN → SYN, ACK','SYN → RST → ACK'],1,'Client gửi SYN, server trả SYN-ACK, client xác nhận ACK.'],
+    ['Lệnh ping dùng giao thức nào?',['UDP','DNS','ICMP','ARP'],2,'Ping gửi ICMP Echo request (type 8) và nhận Echo reply (type 0).'],
+    ['Vì sao bắt gói đăng nhập HTTP lại thấy được mật khẩu?',['Do Wireshark bẻ khóa','Do HTTP không mã hóa dữ liệu','Do trình duyệt lỗi','Do DNS tiết lộ'],1,'HTTP truyền dạng rõ; HTTPS (TLS) mã hóa nên không đọc được.'],
+    ['Dấu hiệu điển hình của quét cổng SYN là?',['Nhiều gói DNS tới một miền','Một IP gửi SYN tới rất nhiều cổng trong thời gian ngắn','Nhiều gói ARP Reply','Gói HTTP 404 liên tục'],1,'Lọc tcp.flags.syn == 1 && tcp.flags.ack == 0 sẽ thấy một IP gõ hàng loạt cổng.'],
+    ['Công cụ nào hiển thị toàn bộ hội thoại 2 chiều của một kết nối dưới dạng văn bản?',['I/O Graph','Endpoints','Follow TCP Stream','Coloring Rules'],2,'Chuột phải gói → Follow → TCP Stream.']
+  ];
+  var qz=document.getElementById('quiz');
+  Q.forEach(function(q,i){var d=document.createElement('div');d.className='qitem';var h='<b>Câu '+(i+1)+'.</b> '+q[0];q[1].forEach(function(o,j){h+='<label><input type="radio" name="q'+i+'" value="'+j+'"> '+String.fromCharCode(65+j)+'. '+o+'</label>'});d.innerHTML=h+'<div class="fb" id="fb'+i+'"></div>';qz.appendChild(d)});
+  document.getElementById('gradeBtn').onclick=function(){var s=0;Q.forEach(function(q,i){var c=document.querySelector('input[name="q'+i+'"]:checked'),fb=document.getElementById('fb'+i);if(c&&+c.value===q[2]){s++;fb.innerHTML='<span class="ok">✔ Đúng.</span> '+q[3]}else{fb.innerHTML='<span class="bad">✘ Chưa đúng.</span> Đáp án: '+String.fromCharCode(65+q[2])+'. '+q[3]}});document.getElementById('score').textContent='Kết quả: '+s+'/'+Q.length+' câu đúng'+(s===Q.length?' — xuất sắc!':'')};
+  document.getElementById('resetQuiz').onclick=function(){document.querySelectorAll('#quiz input').forEach(function(r){r.checked=false});document.querySelectorAll('.fb').forEach(function(f){f.innerHTML=''});document.getElementById('score').textContent=''};
+})();
+</script>
+</body>
+</html>
